@@ -1,0 +1,276 @@
+{
+  "trials": 10000,
+  "random_seed": 4105,
+  "schedule_days": {
+    "nominal_target_days": 60.0,
+    "mean_days": 62.44,
+    "std_days": 2.52,
+    "min_days": 54.06,
+    "p50_days": 62.36,
+    "p80_days": 64.54,
+    "p85_days": 65.06,
+    "p90_days": 65.69,
+    "p95_days": 66.72,
+    "max_days": 72.73,
+    "prob_within_60_days_pct": 16.9,
+    "prob_within_65_days_pct": 84.5,
+    "ai_path_criticality_pct": 87.0
+  },
+  "cost_dollars": {
+    "base_estimate": 13000.0,
+    "cost_baseline_with_contingency": 14300.0,
+    "total_budget_with_management_reserve": 15730.0,
+    "mean_cost": 13363.76,
+    "std_cost": 505.29,
+    "min_cost": 12165.7,
+    "p50_cost": 13335.39,
+    "p80_cost": 13795.98,
+    "p85_cost": 13910.07,
+    "p90_cost": 14050.38,
+    "p95_cost": 14240.96,
+    "max_cost": 15111.17,
+    "prob_within_baseline_14300_pct": 96.0,
+    "prob_within_total_budget_15730_pct": 100.0
+  },
+  "pert_tasks": [
+    {
+      "id": "A",
+      "name": "Requirements & Process Analysis",
+      "pred": [],
+      "O": 8.0,
+      "M": 10.0,
+      "P": 13.0,
+      "pert_mean": 10.17,
+      "pert_sd": 0.83,
+      "pert_var": 0.689
+    },
+    {
+      "id": "B",
+      "name": "System Architecture & Data Design",
+      "pred": [
+        "A"
+      ],
+      "O": 8.0,
+      "M": 10.0,
+      "P": 14.0,
+      "pert_mean": 10.33,
+      "pert_sd": 1.0,
+      "pert_var": 1.0
+    },
+    {
+      "id": "C",
+      "name": "Bilingual Dataset & PII Masker",
+      "pred": [
+        "B"
+      ],
+      "O": 4.0,
+      "M": 5.0,
+      "P": 8.0,
+      "pert_mean": 5.33,
+      "pert_sd": 0.67,
+      "pert_var": 0.449
+    },
+    {
+      "id": "D",
+      "name": "Ticket Intake & SQLite DB Layer",
+      "pred": [
+        "B"
+      ],
+      "O": 7.0,
+      "M": 9.0,
+      "P": 12.0,
+      "pert_mean": 9.17,
+      "pert_sd": 0.83,
+      "pert_var": 0.689
+    },
+    {
+      "id": "E",
+      "name": "LLM Categorization & Prompt Tuning",
+      "pred": [
+        "C"
+      ],
+      "O": 4.0,
+      "M": 5.0,
+      "P": 9.0,
+      "pert_mean": 5.5,
+      "pert_sd": 0.83,
+      "pert_var": 0.689
+    },
+    {
+      "id": "F",
+      "name": "Impact/Urgency & Sentiment Scoring",
+      "pred": [
+        "E"
+      ],
+      "O": 4.0,
+      "M": 5.0,
+      "P": 8.0,
+      "pert_mean": 5.33,
+      "pert_sd": 0.67,
+      "pert_var": 0.449
+    },
+    {
+      "id": "G",
+      "name": "Routing Logic & Technician Queues",
+      "pred": [
+        "D"
+      ],
+      "O": 3.0,
+      "M": 5.0,
+      "P": 7.0,
+      "pert_mean": 5.0,
+      "pert_sd": 0.67,
+      "pert_var": 0.449
+    },
+    {
+      "id": "H",
+      "name": "Bilingual Draft Reply Engine",
+      "pred": [
+        "F"
+      ],
+      "O": 4.0,
+      "M": 5.0,
+      "P": 8.0,
+      "pert_mean": 5.33,
+      "pert_sd": 0.67,
+      "pert_var": 0.449
+    },
+    {
+      "id": "I",
+      "name": "Manager Analytics Dashboard",
+      "pred": [
+        "G"
+      ],
+      "O": 3.0,
+      "M": 5.0,
+      "P": 7.0,
+      "pert_mean": 5.0,
+      "pert_sd": 0.67,
+      "pert_var": 0.449
+    },
+    {
+      "id": "J",
+      "name": "Testing & Accuracy Verification",
+      "pred": [
+        "H",
+        "I"
+      ],
+      "O": 7.0,
+      "M": 10.0,
+      "P": 14.0,
+      "pert_mean": 10.17,
+      "pert_sd": 1.17,
+      "pert_var": 1.369
+    },
+    {
+      "id": "K",
+      "name": "Pilot Evaluation & User Guide",
+      "pred": [
+        "J"
+      ],
+      "O": 4.0,
+      "M": 5.0,
+      "P": 7.0,
+      "pert_mean": 5.17,
+      "pert_sd": 0.5,
+      "pert_var": 0.25
+    },
+    {
+      "id": "L",
+      "name": "Final Report & Presentation",
+      "pred": [
+        "K"
+      ],
+      "O": 4.0,
+      "M": 5.0,
+      "P": 6.0,
+      "pert_mean": 5.0,
+      "pert_sd": 0.33,
+      "pert_var": 0.109
+    }
+  ],
+  "schedule_sensitivity": [
+    {
+      "id": "J",
+      "name": "Testing & Accuracy Verification",
+      "correlation": 0.531
+    },
+    {
+      "id": "B",
+      "name": "System Architecture & Data Design",
+      "correlation": 0.435
+    },
+    {
+      "id": "A",
+      "name": "Requirements & Process Analysis",
+      "correlation": 0.386
+    },
+    {
+      "id": "E",
+      "name": "LLM Categorization & Prompt Tuning",
+      "correlation": 0.328
+    },
+    {
+      "id": "F",
+      "name": "Impact/Urgency & Sentiment Scoring",
+      "correlation": 0.256
+    },
+    {
+      "id": "H",
+      "name": "Bilingual Draft Reply Engine",
+      "correlation": 0.244
+    },
+    {
+      "id": "C",
+      "name": "Bilingual Dataset & PII Masker",
+      "correlation": 0.241
+    },
+    {
+      "id": "K",
+      "name": "Pilot Evaluation & User Guide",
+      "correlation": 0.231
+    },
+    {
+      "id": "L",
+      "name": "Final Report & Presentation",
+      "correlation": 0.158
+    },
+    {
+      "id": "G",
+      "name": "Routing Logic & Technician Queues",
+      "correlation": 0.051
+    },
+    {
+      "id": "I",
+      "name": "Manager Analytics Dashboard",
+      "correlation": 0.034
+    },
+    {
+      "id": "D",
+      "name": "Ticket Intake & SQLite DB Layer",
+      "correlation": 0.032
+    }
+  ],
+  "cost_sensitivity": [
+    {
+      "component": "Project Team Labor (480 hrs @ $25/hr)",
+      "correlation": 0.874
+    },
+    {
+      "component": "Residual Risk Events (R2, R3, R12, R14)",
+      "correlation": 0.449
+    },
+    {
+      "component": "LLM API Token Usage (EN/FR Prompts)",
+      "correlation": 0.167
+    },
+    {
+      "component": "Cloud Hosting & Database Infrastructure",
+      "correlation": 0.081
+    },
+    {
+      "component": "Development Tools & Miscellaneous",
+      "correlation": 0.065
+    }
+  ]
+}

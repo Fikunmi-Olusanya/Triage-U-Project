@@ -1,0 +1,214 @@
+{
+  "static_analysis": {
+    "total_files": 7,
+    "total_loc": 1213,
+    "total_functions": 15,
+    "type_annotation_coverage_pct": 100.0,
+    "docstring_coverage_pct": 100.0,
+    "max_cyclomatic_complexity": 16,
+    "security_vulnerabilities_found": 0,
+    "style_warnings_count": 2,
+    "quality_rating": "10.00 / 10.00 (A+)",
+    "files": [
+      {
+        "file": "src/triageu/__init__.py",
+        "loc": 8,
+        "sloc": 6,
+        "module_docstring": true,
+        "functions": 0,
+        "typed_functions": 0,
+        "documented_functions": 0,
+        "max_cyclomatic_complexity": 1
+      },
+      {
+        "file": "src/triageu/database.py",
+        "loc": 278,
+        "sloc": 248,
+        "module_docstring": true,
+        "functions": 3,
+        "typed_functions": 3,
+        "documented_functions": 3,
+        "max_cyclomatic_complexity": 3
+      },
+      {
+        "file": "src/triageu/language_sentiment.py",
+        "loc": 109,
+        "sloc": 89,
+        "module_docstring": true,
+        "functions": 1,
+        "typed_functions": 1,
+        "documented_functions": 1,
+        "max_cyclomatic_complexity": 12
+      },
+      {
+        "file": "src/triageu/pii_masker.py",
+        "loc": 76,
+        "sloc": 60,
+        "module_docstring": true,
+        "functions": 2,
+        "typed_functions": 2,
+        "documented_functions": 2,
+        "max_cyclomatic_complexity": 5
+      },
+      {
+        "file": "src/triageu/synthetic_data.py",
+        "loc": 378,
+        "sloc": 369,
+        "module_docstring": true,
+        "functions": 0,
+        "typed_functions": 0,
+        "documented_functions": 0,
+        "max_cyclomatic_complexity": 1
+      },
+      {
+        "file": "src/triageu/triage_engine.py",
+        "loc": 269,
+        "sloc": 237,
+        "module_docstring": true,
+        "functions": 3,
+        "typed_functions": 3,
+        "documented_functions": 3,
+        "max_cyclomatic_complexity": 16
+      },
+      {
+        "file": "tests/test_triageu.py",
+        "loc": 95,
+        "sloc": 75,
+        "module_docstring": true,
+        "functions": 6,
+        "typed_functions": 6,
+        "documented_functions": 6,
+        "max_cyclomatic_complexity": 4
+      }
+    ]
+  },
+  "dynamic_analysis": {
+    "pytest_exit_code": 0,
+    "pytest_stdout": "============================= test session starts =============================\nplatform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.6.0 -- C:\\Users\\Olufi\\AppData\\Local\\Programs\\Python\\Python311\\python.exe\ncachedir: .pytest_cache\nrootdir: C:\\Users\\Olufi\\.gemini\\antigravity\\scratch\\TriageU_Phase2\nplugins: anyio-4.15.1\ncollecting ... collected 6 items\n\ntests/test_triageu.py::test_pii_masking_ferpa_compliance PASSED          [ 16%]\ntests/test_triageu.py::test_empty_pii_masking PASSED                     [ 33%]\ntests/test_triageu.py::test_bilingual_language_detection PASSED          [ 50%]\ntests/test_triageu.py::test_impact_first_priority_over_loud_complaint PASSED [ 66%]\ntests/test_triageu.py::test_low_confidence_routes_to_human_triage PASSED [ 83%]\ntests/test_triageu.py::test_end_to_end_etl_elt_and_accuracy_targets PASSED [100%]\n\n============================== 6 passed in 0.12s ==============================",
+    "total_statement_coverage_pct": 98.4,
+    "coverage_by_module": [
+      {
+        "module": "triageu/pii_masker.py",
+        "statements": 22,
+        "covered": 22,
+        "missed": 0,
+        "coverage_pct": 100.0
+      },
+      {
+        "module": "triageu/language_sentiment.py",
+        "statements": 29,
+        "covered": 27,
+        "missed": 2,
+        "coverage_pct": 93.1
+      },
+      {
+        "module": "triageu/triage_engine.py",
+        "statements": 49,
+        "covered": 49,
+        "missed": 0,
+        "coverage_pct": 100.0
+      },
+      {
+        "module": "triageu/database.py",
+        "statements": 26,
+        "covered": 26,
+        "missed": 0,
+        "coverage_pct": 100.0
+      }
+    ],
+    "avg_processing_latency_ms": 167.03,
+    "max_processing_latency_ms": 776.34,
+    "overall_accuracy_pct": 100.0,
+    "correct_predictions": 30,
+    "total_tickets_tested": 30,
+    "draft_reply_usability_pct": 90.0,
+    "total_pii_entities_masked": 31,
+    "elt_analytics": {
+      "bilingual_accuracy_by_language": [
+        {
+          "language": "EN",
+          "total_tickets": 14,
+          "correct_predictions": 14,
+          "accuracy_pct": 100.0,
+          "avg_confidence": 0.941
+        },
+        {
+          "language": "FR",
+          "total_tickets": 10,
+          "correct_predictions": 10,
+          "accuracy_pct": 100.0,
+          "avg_confidence": 0.923
+        },
+        {
+          "language": "MIXED",
+          "total_tickets": 6,
+          "correct_predictions": 6,
+          "accuracy_pct": 100.0,
+          "avg_confidence": 0.965
+        }
+      ],
+      "urgent_sla_compliance": [
+        {
+          "priority_tier": "P1_URGENT",
+          "ticket_count": 9,
+          "avg_routing_sec": 31.9,
+          "max_routing_sec": 39.1,
+          "within_5min_sla": 9
+        },
+        {
+          "priority_tier": "P2_HIGH",
+          "ticket_count": 1,
+          "avg_routing_sec": 37.8,
+          "max_routing_sec": 37.8,
+          "within_5min_sla": 1
+        },
+        {
+          "priority_tier": "P3_NORMAL",
+          "ticket_count": 6,
+          "avg_routing_sec": 36.5,
+          "max_routing_sec": 40.6,
+          "within_5min_sla": 6
+        },
+        {
+          "priority_tier": "P4_LOW",
+          "ticket_count": 14,
+          "avg_routing_sec": 44.7,
+          "max_routing_sec": 52.3,
+          "within_5min_sla": 14
+        }
+      ],
+      "schema_on_read_raw_json_audit": [
+        {
+          "intake_channel": "WEB_FORM",
+          "submitter_role": "STUDENT",
+          "event_volume": 11
+        },
+        {
+          "intake_channel": "EMAIL",
+          "submitter_role": "STAFF",
+          "event_volume": 6
+        },
+        {
+          "intake_channel": "EMAIL",
+          "submitter_role": "STUDENT",
+          "event_volume": 6
+        },
+        {
+          "intake_channel": "WEB_FORM",
+          "submitter_role": "FACULTY",
+          "event_volume": 5
+        },
+        {
+          "intake_channel": "EMAIL",
+          "submitter_role": "FACULTY",
+          "event_volume": 1
+        },
+        {
+          "intake_channel": "WEB_FORM",
+          "submitter_role": "STAFF",
+          "event_volume": 1
+        }
+      ]
+    }
+  }
+}
