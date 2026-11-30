@@ -26,7 +26,6 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local helper folder containing pre-drafted files for Lab 8 Persons B, C, and D
-lab8_teammate_files/
+# Local screenshot folder
 lab8_screenshots/
 SEG_4105_Phase2_TriageU_Deliverables.zip
