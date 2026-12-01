@@ -64,3 +64,11 @@ Open a terminal inside this project folder and run:
    ```bash
    python run_simulation_and_diagrams.py
    ```
+
+---
+
+## Documentation
+
+- [System Components](docs/COMPONENTS.md): components, dependencies, and external interfaces
+- [System Architecture](docs/ARCHITECTURE.md): architectural style, diagram, data flow, and key decisions
+- [Development Methodology](docs/METHODOLOGY.md): SDLC, branching strategy, Definition of Done, and QA strategy
