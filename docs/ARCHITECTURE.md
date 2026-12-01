@@ -29,7 +29,7 @@ flowchart TD
 
     subgraph Privacy["3. FERPA Privacy Boundary"]
         IN -->|Unmasked Text| PII["2.0 PII Scrubber<br/>(pii_masker.py)"]
-        PII -->|Reversible Token Map| VAULT[("D2: Encrypted PII Vault<br/>(Local SQLite Only)")]
+        PII -->|Reversible Token Map| VAULT[("D2: PII Vault<br/>(Local SQLite Only)")]
     end
 
     subgraph AIEngine["4. Bilingual AI Triage Engine"]
@@ -76,6 +76,6 @@ The diagram above shows the target architecture. The steps below describe how th
 ---
 
 ## 4. Key Architectural Decisions
-1. **Zero-PII External Boundary (Risk R1 Mitigation):** Personal identifiers (`[EMAIL_1]`, `[STUDENT_ID_2]`, `[PHONE_3]`, `[PERSON_NAME_4]`) are stripped in `pii_masker.py` and stored exclusively in the local `pii_vault` table before any prompt is constructed.
+1. **Zero-PII External Boundary (Risk R1 Mitigation):** Detected personal identifiers are replaced with tokens (`[EMAIL_1]`, `[STUDENT_ID_2]`, `[PHONE_3]`, `[PERSON_NAME_4]`) in `pii_masker.py` before any prompt is constructed. The original values stay in the local SQLite database: `pii_vault` stores the token mappings, and `raw_ticket_events` stores the unmasked ticket. The prototype does not encrypt either table, so access to the database file must be restricted.
 2. **Impact-First Escalation with Bounded Sentiment Tie-Breaker (Risk R9 Mitigation):** Base priority ($0\text{–}90$ points) is determined strictly by $\text{Impact } (1..3) \times 15 + \text{Urgency } (1..3) \times 15$, while sentiment polarity ($-1.0\text{ to }+1.0$) contributes at most $+10$ tie-breaker points. Multi-user classroom or Brightspace exam outages always receive `P1_URGENT` routing ahead of loud single-user complaints.
 3. **Dual Schema-on-Read (ELT) and Schema-on-Write (ETL) Persistence:** Raw intake payloads are written immediately to `raw_ticket_events` for schema-tolerant JSON analytics, while validated triage entities populate relational tables with strict foreign-key constraints.
