@@ -96,6 +96,29 @@ Manual ticket sorting costs the help desk **20 hours/week** of skilled technicia
 6. **FR-06 (Human-Approved Bilingual Drafts):** Present an approved template draft in the requester's language (`EN`, `FR`, or bilingual `MIXED`) for technician review and editing.
 7. **FR-07 (Manager Analytics Dashboard):** Report ticket volume, 5-minute urgent SLA compliance, and per-language categorization accuracy.
 
+#### 3.3.1 Requirements Engineering Attributes (Non-Functional & Quality Attributes)
+Every functional requirement (`FR-01`–`FR-07`) is governed by measurable requirements engineering attributes to guarantee unambiguous design, traceability, and automated verification:
+
+| Attribute | Target Specification | Verification Method |
+| :--- | :--- | :--- |
+| **Security & Privacy (FERPA)** | Zero unmasked student/staff emails, 9-digit uOttawa IDs, phone numbers, or names transmitted to any external LLM service (`Risk R1`). | Automated unit test (`test_pii_masking_ferpa_compliance`) & `bandit` static security scan (0 High/Medium issues). |
+| **Performance & Latency** | Core triage pipeline completes in $< 2,000\text{ ms}$ per ticket; `P1_URGENT` tickets routed within $\le 5\text{ minutes}$ ($\le 300\text{ s}$). | Dynamic latency profiling (`1.43 ms` avg / `2.53 ms` max) & ELT SLA SQL Query 4. |
+| **Localization & Fairness** | Equal categorization accuracy ($\ge 85\%$) across English (`EN`), French (`FR`), and mixed-language (`MIXED`) submissions (`Risk R14`). | Per-language SQL accuracy audit (Query 3: 100% across 14 EN, 10 FR, 6 MIXED tickets). |
+| **Reliability & Fault Tolerance** | Triage workflow must remain available even if external free-tier LLM APIs hit rate limits or downtime (`Risk R2`). | Deterministic local rule-based fallback (`triage_engine.py`) + containerized Docker deployment (`yongen1234/triageu`). |
+| **Maintainability** | Modular Python package with Maintainability Index rank `A` across all modules and structured documentation (`docs/`). | `radon mi` (all 7 modules rank `A`) & `pylint` (`8.28 / 10`, 0 errors, 0 warnings). |
+| **Verifiability & Traceability** | Every requirement maps to a WBS package, RACI owner, GitHub issue/PR, and executable test case. | `pytest` (`6/6 passed`) + `pytest-cov` (100% statement / 99% branch coverage) & GitHub PR traceability (`Closes #1`). |
+
+#### 3.3.2 Architectural Style Identification & Distributed System Characteristics
+- **Architectural Style Methodology:** TriageU implements a **Layered, Privacy-First Pipe-and-Filter Architecture** exposed through a **Client-Server Web Application** (documented in `docs/ARCHITECTURE.md`):
+  1. *Presentation Tier:* Flask web server (`app.py`) serving the Ticket Intake Form (`POST /submit`), Technician Triage Queue, and Manager Dashboard (`GET /`).
+  2. *Processing Pipeline (Pipe-and-Filter):* Sequential, decoupled filters (`Intake` $\rightarrow$ `PII Scrubber` $\rightarrow$ `Language & Sentiment` $\rightarrow$ `Categorization & Impact-First Priority` $\rightarrow$ `Queue Router & Draft Generator`), allowing the rule-based engine to be swapped for an external LLM adapter without altering upstream or downstream contracts.
+  3. *Dual Persistence Tier:* Hybrid Schema-on-Read JSON staging (`raw_ticket_events`) paired with Schema-on-Write relational operational tables (`SQLite 3` in prototype; managed Cloud PostgreSQL in production).
+- **Distributed System Characteristics (Production & Containerized Deployment):**
+  - *Transparency & Interoperability:* Standardized HTTP/JSON interfaces decouple ticket intake channels (campus email/web form), the containerized triage service (`Docker`), and external AI inference endpoints.
+  - *Trust Boundary & Security Isolation:* Distributed calls across the university network perimeter only ever carry scrubbed placeholder tokens (`[EMAIL_1]`, `[STUDENT_ID_2]`), keeping raw identifiers inside the local institutional database (`pii_vault`).
+  - *Fault Tolerance & Graceful Degradation:* External LLM rate caps or network outages (`Risk R2`) trigger local fallback classification/caching rather than dropping incoming tickets.
+  - *Portability & Scalability:* Packaging TriageU as a stateless Docker container (`python:3.11-slim`, published on Docker Hub as `yongen1234/triageu:1.0` / `:latest`) allows horizontal scaling behind a load balancer during peak exam-week ticket spikes alongside a managed cloud database.
+
 ### 3.4 Milestone Schedule Summary
 | Milestone ID | Milestone Name | Target Completion | Exit Criteria |
 | :--- | :--- | :--- | :--- |
