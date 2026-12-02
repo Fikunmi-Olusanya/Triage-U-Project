@@ -24,6 +24,9 @@ IT technicians at the University of Ottawa (uOttawa) help desk currently process
 
 **TriageU** is a cloud-hosted (SaaS-style), human-in-the-loop AI triage service that sits between ticket intake (help desk email and web form) and technician queues. It enforces **FERPA-style personal data masking** before any text leaves the university boundary, detects language (`EN`, `FR`, `MIXED`), classifies the IT domain, scores priority using **Impact $\times$ Urgency** with **Sentiment strictly as a tie-breaker**, routes tickets to specialized queues, and drafts a bilingual response for technician review and approval.
 
+> [!NOTE]
+> **Prototype vs. Production Target Implementation:** While the target production architecture integrates an external or self-hosted Large Language Model (LLM) API for categorization and reply drafting, **the Phase 2 student prototype implements a deterministic rule-based triage engine** (keyword domain classification, lexical bilingual/sentiment scoring, Impact $\times$ Urgency matrix, and approved EN/FR reply templates) in place of the planned LLM. This ensures 100% reproducible, zero-cost offline testing (`$0` out-of-pocket) while preserving the exact same system interfaces, data schemas, and privacy boundary (see `docs/ARCHITECTURE.md`, `docs/COMPONENTS.md`, and Section 11.2 Limitations).
+
 ### 1.2 Measurable Project Objectives (Success Criteria)
 1. **Manual Triage Time Reduction:** Reduce manual triage effort by **70%**, from **20 hours/week to 6 hours/week** (saving **14 hours/week** or **728 hours/year** across 400 weekly tickets).
 2. **Bilingual Categorization Accuracy:** Achieve **$\ge$85% categorization accuracy** on a labeled test dataset, measured independently for **English (`EN`)**, **French (`FR`)**, and **Mixed (`MIXED`)** tickets across core domains (`LMS`, `PASSWORD_ACCOUNT`, `WIFI_NETWORK`, `EMAIL`, `HARDWARE`, `OTHER`).
@@ -36,9 +39,9 @@ IT technicians at the University of Ottawa (uOttawa) help desk currently process
 | :--- | :--- | :--- | :--- |
 | **1.0** | **Project Management & Governance** | Scope Statement, Project Charter, RACI Matrix, Network Diagram, Communication Plan, Budget & Risk Portfolio, Lessons Learned. | Fikunmi Olusanya (PM) |
 | **2.0** | **Intake & Data Engineering (ETL/ELT)** | Email/Web Form JSON intake, SQLite Schema-on-Write (`tickets`, `submitters`, `pii_vault`, `triage_predictions`, `draft_replies`, `technician_queues`) & Schema-on-Read (`raw_ticket_events`). | Tyler Desmarais (TL) |
-| **3.0** | **Privacy & Bilingual AI Core** | Regex/token PII scrubber (`pii_masker.py`), EN/FR/Mixed detector & sentiment tie-breaker (`language_sentiment.py`), LLM categorization & priority engine (`triage_engine.py`). | Jean-Marc N'Guessan (DL) |
+| **3.0** | **Privacy & Bilingual Triage Core** | Regex/token PII scrubber (`pii_masker.py`), EN/FR/Mixed detector & sentiment tie-breaker (`language_sentiment.py`), rule-based prototype categorization & priority engine in place of the planned LLM (`triage_engine.py`). | Jean-Marc N'Guessan (DL) |
 | **4.0** | **Queue Routing & Manager Dashboard** | Automatic routing to 6 specialized queues (`Q_ACADEMIC_LMS`, `Q_IDENTITY_ACCESS`, `Q_NETWORK_INFRA`, `Q_MESSAGING_COLLAB`, `Q_DESKTOP_FIELD_OPS`, `Q_HUMAN_TRIAGE_REVIEW`) + KPI analytics. | Tyler Desmarais (TL) |
-| **5.0** | **Quality Assurance & Code Analysis** | Synthetic bilingual dataset (30 labeled tickets), Static Code Analysis (`AST/PEP-8/Security`), Dynamic Code Analysis (`pytest` + line coverage + latency profiling), User Guide & Final Report. | Joshua Fong Suk Koon (QL) |
+| **5.0** | **Quality Assurance & Code Analysis** | Synthetic bilingual dataset (30 labeled tickets), Static Code Analysis (`pylint`, `flake8`, `bandit`, `radon`), Dynamic Code Analysis (`pytest` + `pytest-cov` statement/branch coverage + latency profiling), User Guide & Final Report. | Joshua Fong Suk Koon (QL) |
 
 ### 1.4 Out of Scope
 - Fully autonomous outbound email replies without human technician review and approval.
@@ -95,6 +98,8 @@ Manual ticket sorting costs the help desk **20 hours/week** of skilled technicia
 - **3-Year Net Present Value (NPV at 5% discount rate):** $\mathbf{+\$33,084 CAD}$ (ROI of **266%** over 3 years)
 
 ### 3.3 High-Level System Requirements
+*Note: For Phase 2 academic verification, requirements FR-03 through FR-06 are implemented in the working prototype using a deterministic rule-based engine in place of the planned production LLM API, matching the interfaces documented in `docs/COMPONENTS.md` and `docs/ARCHITECTURE.md`.*
+
 1. **FR-01 (Bilingual Intake):** Accept tickets via email and web form in English, French, or mixed EN/FR text.
 2. **FR-02 (PII Masking Vault):** Strip names, 9-digit student IDs, email addresses, and phone numbers into a local SQLite `pii_vault` before any LLM inference call.
 3. **FR-03 (Domain Categorization):** Classify tickets into `LMS`, `PASSWORD_ACCOUNT`, `WIFI_NETWORK`, `EMAIL`, `HARDWARE`, or `OTHER` with a calibrated confidence score ($0.0\text{–}1.0$).
@@ -208,7 +213,7 @@ The 12-week semester equals **60 working days** (5 working days/week). Using the
 | **L** | T22 | Final Report & Executive Presentation (Week 12) | K | 5 | 55 | 60 | 55 | 60 | **0** | **YES** |
 
 ### 5.2 Visual Project Network Diagram & Critical Path
-![TriageU Project Network Diagram and Critical Path](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/03_network_diagram_cpm.png)
+![TriageU Project Network Diagram and Critical Path](../diagrams/03_network_diagram_cpm.png)
 
 - **Critical Path Sequence:** $\mathbf{A \rightarrow B \rightarrow C \rightarrow E \rightarrow F \rightarrow H \rightarrow J \rightarrow K \rightarrow L}$ (**60 working days / 12 weeks**, Total Float = **0 days**).
 - **Near-Critical Technical Branch:** $\mathbf{D \rightarrow G \rightarrow I}$ requires **18 working days** inside the 20-day development window (Weeks 5–8), giving Tyler Desmarais (TL) **2 working days of Total Float** to assist Jean-Marc N'Guessan (DL) if LLM integration requires extra support.
@@ -220,12 +225,12 @@ The 12-week semester equals **60 working days** (5 working days/week). Using the
 ### 6.1 Context Data Flow Diagram (System Boundary)
 The Context Diagram establishes the boundary between `Process 0: TriageU Ticket Triage System` and the 5 external entities (`Student / Staff`, `Ticket System`, `External LLM & AI Service`, `IT Technicians`, and `Help Desk Manager`).
 
-![TriageU Context Data Flow Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/01_context_dfd.png)
+![TriageU Context Data Flow Diagram](../diagrams/01_context_dfd.png)
 
 ### 6.2 Level-0 Data Flow Diagram (Decomposed System View)
 The Level-0 DFD decomposes Process 0 into **7 internal processes (`1.0`–`7.0`)** and **4 persistent data stores (`D1`–`D4`)**, illustrating how personal data is isolated into `D2 | Encrypted PII Vault` *before* masked text is transmitted to the external LLM service.
 
-![TriageU Level-0 Data Flow Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/02_level0_dfd.png)
+![TriageU Level-0 Data Flow Diagram](../diagrams/02_level0_dfd.png)
 
 ### 6.3 Level-0 Process & Data Flow Specification
 | Process ID | Process Name | Input Data Flows | Output Data Flows | Data Store Interactions |
@@ -328,7 +333,7 @@ In accordance with PMI PMBOK cost management standards, TriageU's funded product
 ### 10.1 Risk Breakdown Structure (RBS)
 The Risk Breakdown Structure organizes all 14 project risks (`R1`–`R14`) into five Level-1 risk domains (`1.0 Technical & AI`, `2.0 Security & Data`, `3.0 Schedule & Scope`, `4.0 Infrastructure & Budget`, and `5.0 Organizational`).
 
-![TriageU Risk Breakdown Structure](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/04_risk_breakdown_structure.png)
+![TriageU Risk Breakdown Structure](../diagrams/04_risk_breakdown_structure.png)
 
 ### 10.2 Risk Register with Risk Response Matrix
 Each risk is scored on a $1\text{ (Low)}\text{ to }3\text{ (High)}$ scale for **Probability ($P$)** and **Impact ($I$)**, yielding a Risk Score $S = P \times I \in [1, 9]$ (`6–9 = High`, `3–4 = Medium`, `1–2 = Low`). Both **Inherent (Pre-Mitigation)** and **Residual (Post-Mitigation)** scores are tracked alongside explicit trigger conditions.
@@ -353,7 +358,7 @@ Each risk is scored on a $1\text{ (Low)}\text{ to }3\text{ (High)}$ scale for **
 ### 10.3 Risk Severity Matrix (Pre-Mitigation vs. Post-Mitigation Residual Risk)
 Active mitigation eliminates **all 5 High risks** (reducing high-risk count from **5 to 0**, medium risks from **7 to 4**, and increasing low-risk count from **2 to 10**).
 
-![TriageU Risk Severity Matrix](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/05_risk_severity_matrix.png)
+![TriageU Risk Severity Matrix](../diagrams/05_risk_severity_matrix.png)
 
 ---
 
@@ -486,7 +491,7 @@ TriageU uses a strict **Schema-on-Write (ETL)** pipeline for its operational tri
 3. **Load (L):** Execute atomic transactional inserts into `submitters`, `tickets`, `pii_vault`, `triage_predictions`, and `draft_replies`, validated against `technician_queues`.
 
 ### 12.2 Entity-Relationship Diagram (ERD)
-![TriageU Schema-on-Write Entity-Relationship Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/06_etl_erd_diagram.png)
+![TriageU Schema-on-Write Entity-Relationship Diagram](../diagrams/06_etl_erd_diagram.png)
 
 ### 12.3 Comprehensive Relational Data Dictionary
 
@@ -564,7 +569,7 @@ TriageU uses a strict **Schema-on-Write (ETL)** pipeline for its operational tri
 ### 13.1 Hybrid ELT + ETL Data Pipeline Architecture
 While operational ticket routing requires structured relational tables (`Schema-on-Write`), incoming email webhooks and web-form submissions arrive as semi-structured JSON payloads with evolving metadata fields (browser user-agents, custom form headers, raw timestamps). TriageU implements a **Schema-on-Read (ELT)** landing store (`raw_ticket_events`) that persists every raw JSON event immediately upon arrival (**Extract $\rightarrow$ Load**), enabling ad-hoc analytical transformations at query time (**Transform-on-Read**) via SQLite's `json_extract()` functions.
 
-![TriageU ELT and ETL Data Pipeline Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/07_elt_data_pipeline.png)
+![TriageU ELT and ETL Data Pipeline Diagram](../diagrams/07_elt_data_pipeline.png)
 
 ### 13.2 Executable ELT & Manager Dashboard SQL Query Scripts (`sql/elt_queries.sql`)
 
@@ -673,7 +678,7 @@ Using open-source Python (`numpy 2.4.4` and `Pillow` in `run_simulation_and_diag
 | **L** | Final Report & Presentation | 4.0 d | 5.0 d | 6.0 d | **5.00 d** | 0.33 d | 0.109 | `+0.151` (Rank 9) |
 
 ### 14.3 Schedule Simulation Results & Visual Distribution (10,000 Trials)
-![TriageU PERT and Monte Carlo Schedule Simulation](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/08_monte_carlo_schedule.png)
+![TriageU PERT and Monte Carlo Schedule Simulation](../diagrams/08_monte_carlo_schedule.png)
 
 - **Key Schedule Findings:**
   - Because pessimistic tails ($P$) on AI prompt tuning (`Act E`: up to 9d) and integration testing (`Act J`: up to 14d) are right-skewed, the **unmitigated PERT mean duration is 62.44 working days** ($\sigma = 2.52\text{ days}$), with **P50 = 62.36 days**, **P80 = 64.54 days**, **P85 = 65.06 days**, and **P95 = 66.72 days**.
@@ -681,7 +686,7 @@ Using open-source Python (`numpy 2.4.4` and `Pillow` in `run_simulation_and_diag
   - **Actionable Schedule Control:** To raise on-time 60-day (12-week) completion probability from 16.9% to **>85%**, the team utilizes the **+2 to +5 days of buffer** built into Risk `R6` mitigation (trimming non-essential dashboard visual polish in Week 8 and shifting TL capacity to assist with Week 9–10 integration testing `Activity J`, which has the highest tornado sensitivity correlation at $r = +0.526$).
 
 ### 14.4 Cost & Reserve Adequacy Simulation Results (10,000 Trials)
-![TriageU Monte Carlo Production Cost and Tornado Simulation](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/09_monte_carlo_cost_tornado.png)
+![TriageU Monte Carlo Production Cost and Tornado Simulation](../diagrams/09_monte_carlo_cost_tornado.png)
 
 | Percentile / Metric | Simulated Schedule Duration (Working Days) | Simulated Production Cost ($ CAD) | Budget Benchmark Comparison |
 | :--- | :---: | :---: | :--- |

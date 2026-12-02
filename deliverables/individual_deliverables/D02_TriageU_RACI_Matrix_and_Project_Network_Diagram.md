@@ -68,8 +68,6 @@
 
 ---
 
----
-
 ## 5. Project Network Diagram (PDM & Critical Path Analysis)
 
 ### 5.1 Precedence Diagramming Method (Activity-on-Node) Schedule Table
@@ -91,9 +89,7 @@ The 12-week semester equals **60 working days** (5 working days/week). Using the
 | **L** | T22 | Final Report & Executive Presentation (Week 12) | K | 5 | 55 | 60 | 55 | 60 | **0** | **YES** |
 
 ### 5.2 Visual Project Network Diagram & Critical Path
-![TriageU Project Network Diagram and Critical Path](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/03_network_diagram_cpm.png)
+![TriageU Project Network Diagram and Critical Path](../../diagrams/03_network_diagram_cpm.png)
 
 - **Critical Path Sequence:** $\mathbf{A \rightarrow B \rightarrow C \rightarrow E \rightarrow F \rightarrow H \rightarrow J \rightarrow K \rightarrow L}$ (**60 working days / 12 weeks**, Total Float = **0 days**).
 - **Near-Critical Technical Branch:** $\mathbf{D \rightarrow G \rightarrow I}$ requires **18 working days** inside the 20-day development window (Weeks 5–8), giving Tyler Desmarais (TL) **2 working days of Total Float** to assist Jean-Marc N'Guessan (DL) if LLM integration requires extra support.
-
----

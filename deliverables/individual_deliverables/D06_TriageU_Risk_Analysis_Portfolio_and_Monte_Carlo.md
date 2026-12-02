@@ -10,7 +10,7 @@
 ### 10.1 Risk Breakdown Structure (RBS)
 The Risk Breakdown Structure organizes all 14 project risks (`R1`–`R14`) into five Level-1 risk domains (`1.0 Technical & AI`, `2.0 Security & Data`, `3.0 Schedule & Scope`, `4.0 Infrastructure & Budget`, and `5.0 Organizational`).
 
-![TriageU Risk Breakdown Structure](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/04_risk_breakdown_structure.png)
+![TriageU Risk Breakdown Structure](../../diagrams/04_risk_breakdown_structure.png)
 
 ### 10.2 Risk Register with Risk Response Matrix
 Each risk is scored on a $1\text{ (Low)}\text{ to }3\text{ (High)}$ scale for **Probability ($P$)** and **Impact ($I$)**, yielding a Risk Score $S = P \times I \in [1, 9]$ (`6–9 = High`, `3–4 = Medium`, `1–2 = Low`). Both **Inherent (Pre-Mitigation)** and **Residual (Post-Mitigation)** scores are tracked alongside explicit trigger conditions.
@@ -35,9 +35,7 @@ Each risk is scored on a $1\text{ (Low)}\text{ to }3\text{ (High)}$ scale for **
 ### 10.3 Risk Severity Matrix (Pre-Mitigation vs. Post-Mitigation Residual Risk)
 Active mitigation eliminates **all 5 High risks** (reducing high-risk count from **5 to 0**, medium risks from **7 to 4**, and increasing low-risk count from **2 to 10**).
 
-![TriageU Risk Severity Matrix](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/05_risk_severity_matrix.png)
-
----
+![TriageU Risk Severity Matrix](../../diagrams/05_risk_severity_matrix.png)
 
 ---
 
@@ -68,7 +66,7 @@ Using open-source Python (`numpy 2.4.4` and `Pillow` in `run_simulation_and_diag
 | **L** | Final Report & Presentation | 4.0 d | 5.0 d | 6.0 d | **5.00 d** | 0.33 d | 0.109 | `+0.151` (Rank 9) |
 
 ### 14.3 Schedule Simulation Results & Visual Distribution (10,000 Trials)
-![TriageU PERT and Monte Carlo Schedule Simulation](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/08_monte_carlo_schedule.png)
+![TriageU PERT and Monte Carlo Schedule Simulation](../../diagrams/08_monte_carlo_schedule.png)
 
 - **Key Schedule Findings:**
   - Because pessimistic tails ($P$) on AI prompt tuning (`Act E`: up to 9d) and integration testing (`Act J`: up to 14d) are right-skewed, the **unmitigated PERT mean duration is 62.44 working days** ($\sigma = 2.52\text{ days}$), with **P50 = 62.36 days**, **P80 = 64.54 days**, **P85 = 65.06 days**, and **P95 = 66.72 days**.
@@ -76,7 +74,7 @@ Using open-source Python (`numpy 2.4.4` and `Pillow` in `run_simulation_and_diag
   - **Actionable Schedule Control:** To raise on-time 60-day (12-week) completion probability from 16.9% to **>85%**, the team utilizes the **+2 to +5 days of buffer** built into Risk `R6` mitigation (trimming non-essential dashboard visual polish in Week 8 and shifting TL capacity to assist with Week 9–10 integration testing `Activity J`, which has the highest tornado sensitivity correlation at $r = +0.526$).
 
 ### 14.4 Cost & Reserve Adequacy Simulation Results (10,000 Trials)
-![TriageU Monte Carlo Production Cost and Tornado Simulation](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/09_monte_carlo_cost_tornado.png)
+![TriageU Monte Carlo Production Cost and Tornado Simulation](../../diagrams/09_monte_carlo_cost_tornado.png)
 
 | Percentile / Metric | Simulated Schedule Duration (Working Days) | Simulated Production Cost ($ CAD) | Budget Benchmark Comparison |
 | :--- | :---: | :---: | :--- |
@@ -89,5 +87,3 @@ Using open-source Python (`numpy 2.4.4` and `Pillow` in `run_simulation_and_diag
 | **P90 Confidence Level** | 65.69 days | **\$14,050.38** | \$249.62 buffer remaining in Contingency Reserve |
 | **P95 Confidence Level** | 66.72 days | **\$14,240.96** | **Covered by \$14,300 Cost Baseline (96.0% confidence!)** |
 | **Maximum (10,000th Trial)** | 72.73 days | **\$15,111.17** | **100.0% covered by \$15,730 Total Budget (w/ Mgmt Reserve)** |
-
----

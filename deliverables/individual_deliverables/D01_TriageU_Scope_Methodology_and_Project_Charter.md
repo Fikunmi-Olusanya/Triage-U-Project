@@ -12,6 +12,9 @@ IT technicians at the University of Ottawa (uOttawa) help desk currently process
 
 **TriageU** is a cloud-hosted (SaaS-style), human-in-the-loop AI triage service that sits between ticket intake (help desk email and web form) and technician queues. It enforces **FERPA-style personal data masking** before any text leaves the university boundary, detects language (`EN`, `FR`, `MIXED`), classifies the IT domain, scores priority using **Impact $\times$ Urgency** with **Sentiment strictly as a tie-breaker**, routes tickets to specialized queues, and drafts a bilingual response for technician review and approval.
 
+> [!NOTE]
+> **Prototype vs. Production Target Implementation:** While the target production architecture integrates an external or self-hosted Large Language Model (LLM) API for categorization and reply drafting, **the Phase 2 student prototype implements a deterministic rule-based triage engine** (keyword domain classification, lexical bilingual/sentiment scoring, Impact $\times$ Urgency matrix, and approved EN/FR reply templates) in place of the planned LLM. This ensures 100% reproducible, zero-cost offline testing (`$0` out-of-pocket) while preserving the exact same system interfaces, data schemas, and privacy boundary (see `docs/ARCHITECTURE.md`, `docs/COMPONENTS.md`, and Section 11.2 Limitations).
+
 ### 1.2 Measurable Project Objectives (Success Criteria)
 1. **Manual Triage Time Reduction:** Reduce manual triage effort by **70%**, from **20 hours/week to 6 hours/week** (saving **14 hours/week** or **728 hours/year** across 400 weekly tickets).
 2. **Bilingual Categorization Accuracy:** Achieve **$\ge$85% categorization accuracy** on a labeled test dataset, measured independently for **English (`EN`)**, **French (`FR`)**, and **Mixed (`MIXED`)** tickets across core domains (`LMS`, `PASSWORD_ACCOUNT`, `WIFI_NETWORK`, `EMAIL`, `HARDWARE`, `OTHER`).
@@ -24,9 +27,9 @@ IT technicians at the University of Ottawa (uOttawa) help desk currently process
 | :--- | :--- | :--- | :--- |
 | **1.0** | **Project Management & Governance** | Scope Statement, Project Charter, RACI Matrix, Network Diagram, Communication Plan, Budget & Risk Portfolio, Lessons Learned. | Fikunmi Olusanya (PM) |
 | **2.0** | **Intake & Data Engineering (ETL/ELT)** | Email/Web Form JSON intake, SQLite Schema-on-Write (`tickets`, `submitters`, `pii_vault`, `triage_predictions`, `draft_replies`, `technician_queues`) & Schema-on-Read (`raw_ticket_events`). | Tyler Desmarais (TL) |
-| **3.0** | **Privacy & Bilingual AI Core** | Regex/token PII scrubber (`pii_masker.py`), EN/FR/Mixed detector & sentiment tie-breaker (`language_sentiment.py`), LLM categorization & priority engine (`triage_engine.py`). | Jean-Marc N'Guessan (DL) |
+| **3.0** | **Privacy & Bilingual Triage Core** | Regex/token PII scrubber (`pii_masker.py`), EN/FR/Mixed detector & sentiment tie-breaker (`language_sentiment.py`), rule-based prototype categorization & priority engine in place of the planned LLM (`triage_engine.py`). | Jean-Marc N'Guessan (DL) |
 | **4.0** | **Queue Routing & Manager Dashboard** | Automatic routing to 6 specialized queues (`Q_ACADEMIC_LMS`, `Q_IDENTITY_ACCESS`, `Q_NETWORK_INFRA`, `Q_MESSAGING_COLLAB`, `Q_DESKTOP_FIELD_OPS`, `Q_HUMAN_TRIAGE_REVIEW`) + KPI analytics. | Tyler Desmarais (TL) |
-| **5.0** | **Quality Assurance & Code Analysis** | Synthetic bilingual dataset (30 labeled tickets), Static Code Analysis (`AST/PEP-8/Security`), Dynamic Code Analysis (`pytest` + line coverage + latency profiling), User Guide & Final Report. | Joshua Fong Suk Koon (QL) |
+| **5.0** | **Quality Assurance & Code Analysis** | Synthetic bilingual dataset (30 labeled tickets), Static Code Analysis (`pylint`, `flake8`, `bandit`, `radon`), Dynamic Code Analysis (`pytest` + `pytest-cov` statement/branch coverage + latency profiling), User Guide & Final Report. | Joshua Fong Suk Koon (QL) |
 
 ### 1.4 Out of Scope
 - Fully autonomous outbound email replies without human technician review and approval.
@@ -34,8 +37,6 @@ IT technicians at the University of Ottawa (uOttawa) help desk currently process
 - Automated remediation of underlying IT infrastructure (e.g., executing Active Directory password resets directly).
 - Native iOS or Android mobile applications.
 - Third-party enterprise integrations beyond the help desk ticketing database and email intake.
-
----
 
 ---
 
@@ -62,8 +63,6 @@ TriageU adopts an **Iterative Agile-Scrum Hybrid methodology** structured across
 
 ---
 
----
-
 ## 3. Drafting a Project Charter
 
 ### 3.1 Document Control & Executive Authorization
@@ -87,6 +86,8 @@ Manual ticket sorting costs the help desk **20 hours/week** of skilled technicia
 - **3-Year Net Present Value (NPV at 5% discount rate):** $\mathbf{+\$33,084 CAD}$ (ROI of **266%** over 3 years)
 
 ### 3.3 High-Level System Requirements
+*Note: For Phase 2 academic verification, requirements FR-03 through FR-06 are implemented in the working prototype using a deterministic rule-based engine in place of the planned production LLM API, matching the interfaces documented in `docs/COMPONENTS.md` and `docs/ARCHITECTURE.md`.*
+
 1. **FR-01 (Bilingual Intake):** Accept tickets via email and web form in English, French, or mixed EN/FR text.
 2. **FR-02 (PII Masking Vault):** Strip names, 9-digit student IDs, email addresses, and phone numbers into a local SQLite `pii_vault` before any LLM inference call.
 3. **FR-03 (Domain Categorization):** Classify tickets into `LMS`, `PASSWORD_ACCOUNT`, `WIFI_NETWORK`, `EMAIL`, `HARDWARE`, or `OTHER` with a calibrated confidence score ($0.0\text{–}1.0$).
@@ -113,5 +114,3 @@ Manual ticket sorting costs the help desk **20 hours/week** of skilled technicia
 | **Technical Lead (TL)** | Tyler Desmarais | System architecture, SQLite ETL/ELT, routing & UI | Signed |
 | **Data & AI Lead (DL)** | Jean-Marc N'Guessan | PII masking, LLM prompts, sentiment & synthetic data | Signed |
 | **Quality & Documentation Lead (QL)** | Joshua Fong Suk Koon | Static/dynamic testing, user guide & deliverable QA | Signed |
-
----
