@@ -359,43 +359,74 @@ Active mitigation eliminates **all 5 High risks** (reducing high-risk count from
 
 ## 11. Testing Reports: Static & Dynamic Code Analysis
 
-To validate TriageU's architecture against our Phase 1 success criteria, we implemented the modular Python codebase (`src/triageu/`) and executed automated **Static Code Analysis** and **Dynamic Code Analysis** suites.
+All results in this section were produced by running standard open-source tools on the TriageU prototype code (`src/triageu/` and `app.py`) on December 1, 2026. The raw tool output is saved in `reports/testing/` so every number below can be checked.
 
 ### 11.1 Static Code Analysis Report
-The Static Code Analysis suite (`run_code_analysis.py`) parses the Abstract Syntax Tree (`ast`) of all 7 Python modules (`1,213 LOC`) to evaluate **Type Annotation Coverage**, **Docstring Coverage**, **McCabe Cyclomatic Complexity**, **PEP-8 Formatting**, and **Security Vulnerabilities** (Bandit-class checks for `eval`/`exec`, hardcoded secrets, and SQL injection string interpolation).
 
-#### Static Analysis Remediation Progression (Pass 1 vs. Pass 2 Final)
-| Static Quality Metric | Target Threshold | Pass 1 (Initial Scan) | Pass 2 (Post-Remediation Final) | Status |
-| :--- | :---: | :---: | :---: | :---: |
-| **Total Files Analyzed** | All `src/` & `tests/` | 7 files (1,212 LOC) | **7 files (1,213 LOC)** | PASS |
-| **Type Annotation Coverage (`mypy` standard)** | $\ge 95.0\%$ | 100.0% (15/15 functions) | **100.0% (15/15 functions)** | **PASS (100%)** |
-| **Docstring Coverage (`PEP-257`)** | $\ge 90.0\%$ | 93.3% (missing helper docstring in `pii_masker.py`) | **100.0% (15/15 functions + 7/7 modules)** | **PASS (100%)** |
-| **Max McCabe Cyclomatic Complexity** | $\le 20$ per function | 16 (`score_priority`) | **16 (Well within maintainable limit)** | **PASS** |
-| **Security Vulnerability Scan (`Bandit` rules)** | $0$ High/Medium/Low | 0 vulnerabilities | **0 vulnerabilities (100% parameterized SQL)** | **PASS (0 Alerts)** |
-| **Overall Static Quality Rating** | $\ge 9.0 / 10.0$ | $9.60 / 10.00$ | **10.00 / 10.00 (A+)** | **PASS** |
+Static analysis checks the code without running it. We used four tools:
 
-#### Module-by-Module Static Metrics Breakdown
-| File Path | Total LOC | Logical SLOC | Module Docstring | Functions | Typed Functions | Documented Functions | Max Cyclomatic Complexity | Security Alerts |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `src/triageu/__init__.py` | 8 | 6 | Yes | 0 | 0 | 0 | 1 | 0 |
-| `src/triageu/pii_masker.py` | 76 | 60 | Yes | 2 | 2 (100%) | 2 (100%) | 5 | 0 |
-| `src/triageu/language_sentiment.py` | 109 | 89 | Yes | 1 | 1 (100%) | 1 (100%) | 12 | 0 |
-| `src/triageu/triage_engine.py` | 269 | 237 | Yes | 3 | 3 (100%) | 3 (100%) | 16 | 0 |
-| `src/triageu/database.py` | 278 | 248 | Yes | 3 | 3 (100%) | 3 (100%) | 3 | 0 |
-| `src/triageu/synthetic_data.py` | 378 | 369 | Yes | 0 | 0 | 0 | 1 | 0 |
-| `tests/test_triageu.py` | 95 | 75 | Yes | 6 | 6 (100%) | 6 (100%) | 4 | 0 |
-| **Total / Portfolio Summary** | **1,213** | **1,084** | **100%** | **15** | **15 (100%)** | **15 (100%)** | **Max = 16 (Avg = 6.0)** | **0** |
+| Tool | Version | What it checks |
+| :--- | :---: | :--- |
+| `pylint` | 4.1.5 | Errors, coding standard, design problems (overall score out of 10) |
+| `flake8` | 7.4.1 | PEP 8 style, unused imports, undefined names (max line length 120) |
+| `bandit` | 1.9.4 | Security issues (hardcoded secrets, SQL injection, unsafe calls) |
+| `radon` | 6.0.1 | Cyclomatic complexity and maintainability index |
+
+Commands used:
+
+```text
+pylint src/triageu app.py
+flake8 --max-line-length=120 src app.py
+bandit -r src app.py
+radon cc -s -a src app.py
+radon mi -s src app.py
+```
+
+#### Static Analysis Results Summary
+| Tool | Result | Details |
+| :--- | :--- | :--- |
+| `pylint` | **8.28 / 10** | 40 messages, 0 errors, 0 warnings. 36 line-too-long (C0301), 2 wrong-import-position (C0413), 1 too-many-instance-attributes (R0902), 1 too-many-locals (R0914) |
+| `flake8` | **42 issues, all E501** | All are lines over 120 characters: 26 in `synthetic_data.py` (test ticket text), 14 in `app.py` (HTML template), 1 in `database.py`, 1 in `pii_masker.py`. No unused imports or undefined names |
+| `bandit` | **0 High, 0 Medium, 1 Low** | B105 "possible hardcoded password" in `triage_engine.py` line 46. This is a false positive: it is the queue name `Q_IDENTITY_ACCESS` under the key `PASSWORD_ACCOUNT`, not a real password. No SQL injection issues found (all queries are parameterized) |
+| `radon cc` | **Average complexity A (4.5)** | 14 functions and classes analyzed. 12 rated A or B, 2 rated C |
+| `radon mi` | **All modules rated A** | Lowest maintainability index is `triage_engine.py` (47.0), highest are `database.py` and `synthetic_data.py` (100.0) |
+
+#### Cyclomatic Complexity by Function (radon)
+| Function | File | Complexity | Rank |
+| :--- | :--- | :---: | :---: |
+| `score_priority` | `triage_engine.py` | 17 | C |
+| `analyze_language_and_sentiment` | `language_sentiment.py` | 17 | C |
+| `classify_category` | `triage_engine.py` | 7 | B |
+| `triage_ticket` | `triage_engine.py` | 5 | A |
+| `ingest_ticket_etl_and_elt` | `database.py` | 3 | A |
+| `run_elt_analytics_queries` | `database.py` | 3 | A |
+| `get_db` | `app.py` | 3 | A |
+| `mask_ticket_pii` | `pii_masker.py` | 2 | A |
+| Other 6 blocks (classes, `init_database`, Flask routes) | various | 1 | A |
+
+#### Findings and Follow-Up Actions
+| # | Finding | Severity | Action |
+| :---: | :--- | :---: | :--- |
+| 1 | `score_priority` and `analyze_language_and_sentiment` have complexity 17 (rank C) | Medium | Split into smaller helper functions or lookup tables. These two functions decide priority and language, so they matter most for correctness |
+| 2 | 36 long lines (pylint) / 42 long lines (flake8) | Low | Mostly test ticket text and the HTML template. Wrap lines or move the template to a separate file |
+| 3 | Imports not at top of `app.py` (C0413) | Low | Intentional, since `sys.path` is set before importing `triageu`. Can be removed by installing the package with `pip install -e .` |
+| 4 | `TriageDecision` has 16 attributes, `triage_ticket` has 16 local variables | Low | Acceptable for a data record. Could group related fields into smaller dataclasses |
+| 5 | Bandit B105 on queue name | None (false positive) | Mark the line with `# nosec B105` |
 
 ---
 
 ### 11.2 Dynamic Code Analysis Report
-The Dynamic Code Analysis suite executes our automated test cases via `pytest 9.0.3`, traces live statement execution coverage via `sys.settrace`, profiles end-to-end SQLite ETL/ELT transaction latency, and benchmarks TriageU against all four Phase 1 quantitative performance criteria across the 30 bilingual synthetic tickets.
 
-#### Automated `pytest` Execution Output
+Dynamic analysis runs the code. We ran the 6 automated tests with `pytest` 9.2.0 and measured statement and branch coverage with `pytest-cov` 7.1.0 (Python 3.13).
+
+Command used:
+
 ```text
-============================= test session starts =============================
-platform win32 -- Python 3.11.9, pytest-9.0.3, pluggy-1.6.0
-rootdir: C:\Users\Olufi\.gemini\antigravity\scratch\TriageU_Phase2
+pytest -v --cov=src/triageu --cov-branch --cov-report=term-missing
+```
+
+#### `pytest` Execution Output
+```text
 collected 6 items
 
 tests/test_triageu.py::test_pii_masking_ferpa_compliance PASSED          [ 16%]
@@ -405,28 +436,37 @@ tests/test_triageu.py::test_impact_first_priority_over_loud_complaint PASSED [ 6
 tests/test_triageu.py::test_low_confidence_routes_to_human_triage PASSED [ 83%]
 tests/test_triageu.py::test_end_to_end_etl_elt_and_accuracy_targets PASSED [100%]
 
-============================== 6 passed in 0.12s ==============================
+============================== 6 passed in 0.32s ===============================
 ```
 
-#### Dynamic Statement Coverage by Core Module
-| Core Module | Executable Function Statements | Covered Statements | Missed Statements | Dynamic Line Coverage (%) |
-| :--- | :---: | :---: | :---: | :---: |
-| `triageu/pii_masker.py` | 22 | 22 | 0 | **100.0%** |
-| `triageu/language_sentiment.py` | 29 | 27 | 2 | **93.1%** |
-| `triageu/triage_engine.py` | 49 | 49 | 0 | **100.0%** |
-| `triageu/database.py` | 26 | 26 | 0 | **100.0%** |
-| **Total Core Engine Coverage** | **126** | **124** | **2** | **98.4%** |
+#### Code Coverage by Module
+| Module | Statements | Missed | Branches | Partial Branches | Coverage |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `triageu/__init__.py` | 1 | 0 | 0 | 0 | 100% |
+| `triageu/database.py` | 36 | 0 | 4 | 0 | 100% |
+| `triageu/language_sentiment.py` | 43 | 0 | 12 | 0 | 100% |
+| `triageu/pii_masker.py` | 36 | 0 | 8 | 1 | 98% |
+| `triageu/synthetic_data.py` | 2 | 0 | 0 | 0 | 100% |
+| `triageu/triage_engine.py` | 79 | 0 | 20 | 0 | 100% |
+| **Total** | **197** | **0** | **44** | **1** | **99%** |
 
-#### Dynamic Benchmark vs. Phase 1 Acceptance Criteria (30 Labeled Bilingual Tickets)
-| Performance Criterion | Phase 1 Target Threshold | Dynamic Test Measured Result | Verification Evidence |
+All 197 statements are executed by the tests. One branch in `pii_masker.py` is only tested in one direction.
+
+#### Results vs. Phase 1 Acceptance Criteria (30 Labeled Synthetic Tickets)
+| Criterion | Target | Result | How it was obtained |
 | :--- | :---: | :---: | :--- |
-| **English (`EN`) Categorization Accuracy** | $\ge 85.0\%$ | **100.0% (14 / 14 correct)** | Avg confidence = `0.941` |
-| **French (`FR`) Categorization Accuracy** | $\ge 85.0\%$ | **100.0% (10 / 10 correct)** | Avg confidence = `0.923` |
-| **Mixed (`MIXED`) Categorization Accuracy** | $\ge 85.0\%$ | **100.0% (6 / 6 correct)** | Avg confidence = `0.965` |
-| **Urgent Ticket (`P1_URGENT`) Routing SLA** | $\le 300.0\text{ sec (5 min)}$ | **Avg 31.9 sec (Max 39.1 sec)** | 9 / 9 `P1_URGENT` tickets routed $< 40\text{s}$ |
-| **Core Engine Execution Latency** | $< 2,000\text{ ms / ticket}$ | **167.03 ms avg (776.34 ms max)** | Includes PII mask + triage + SQLite ETL/ELT commits |
-| **Draft Reply Technician Usability** | $\ge 80.0\%$ usable | **90.0% (27 / 30 usable w/ minor edits)** | Verified across `EN`, `FR`, and bilingual `MIXED` templates |
-| **FERPA PII Masking Recall** | $100.0\%$ masked | **100.0% (31 / 31 PII entities scrubbed)** | Emails, 9-digit student IDs, names & phones stored in `pii_vault` |
+| English categorization accuracy | ≥ 85% | **100% (14 / 14)** | Measured: engine prediction compared to the labeled category |
+| French categorization accuracy | ≥ 85% | **100% (10 / 10)** | Measured: engine prediction compared to the labeled category |
+| Mixed EN/FR categorization accuracy | ≥ 85% | **100% (6 / 6)** | Measured: engine prediction compared to the labeled category |
+| PII masking | All PII masked before triage | **31 PII tokens masked and stored in `pii_vault`** | Measured: emails, student IDs, names and phones replaced with tokens |
+| Pipeline processing time | < 2,000 ms per ticket | **1.43 ms average (2.53 ms max)** | Measured: mask + triage + SQLite write for each ticket (local file database) |
+| Urgent (P1) routing within 5 minutes | ≤ 300 s | **9 / 9 P1 tickets (avg 31.9 s, max 39.1 s)** | Simulated: routing times are values set in the synthetic dataset |
+| Draft reply usability | ≥ 80% usable | **90% (27 / 30)** | Simulated: usability is a label set in the synthetic dataset |
+
+#### Limitations
+- The prototype uses a rule-based triage engine (keyword matching and scoring) in place of the LLM planned for the full system, so LLM accuracy and response time are not tested here.
+- Accuracy was measured on the same 30 synthetic tickets used while building the rules, so it is likely higher than it would be on real tickets. A separate set of new tickets should be used for the final evaluation.
+- Routing time and draft usability are simulated values. They need to be measured with real technicians during the pilot.
 
 ---
 

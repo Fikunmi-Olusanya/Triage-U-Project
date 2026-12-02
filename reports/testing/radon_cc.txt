@@ -1,0 +1,22 @@
+src/triageu/pii_masker.py
+    F 31:0 mask_ticket_pii - A (2)
+    C 23:0 MaskResult - A (1)
+src/triageu/triage_engine.py
+    F 188:0 score_priority - C (17)
+    F 168:0 classify_category - B (7)
+    F 232:0 triage_ticket - A (5)
+    C 147:0 TriageDecision - A (1)
+src/triageu/language_sentiment.py
+    F 51:0 analyze_language_and_sentiment - C (17)
+    C 41:0 LanguageSentimentResult - A (1)
+src/triageu/database.py
+    F 126:0 ingest_ticket_etl_and_elt - A (3)
+    F 237:0 run_elt_analytics_queries - A (3)
+    F 109:0 init_database - A (1)
+app.py
+    F 32:0 get_db - A (3)
+    F 215:0 index - A (1)
+    F 259:0 submit_ticket - A (1)
+
+14 blocks (classes, functions, methods) analyzed.
+Average complexity: A (4.5)

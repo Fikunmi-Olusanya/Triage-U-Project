@@ -1,0 +1,49 @@
+************* Module triageu.pii_masker
+src/triageu/pii_masker.py:17:0: C0301: Line too long (128/100) (line-too-long)
+************* Module triageu.triage_engine
+src/triageu/triage_engine.py:209:0: C0301: Line too long (107/100) (line-too-long)
+src/triageu/triage_engine.py:232:0: C0301: Line too long (103/100) (line-too-long)
+src/triageu/triage_engine.py:243:0: C0301: Line too long (111/100) (line-too-long)
+src/triageu/triage_engine.py:147:0: R0902: Too many instance attributes (16/7) (too-many-instance-attributes)
+src/triageu/triage_engine.py:232:0: R0914: Too many local variables (16/15) (too-many-locals)
+************* Module triageu.synthetic_data
+src/triageu/synthetic_data.py:21:0: C0301: Line too long (207/100) (line-too-long)
+src/triageu/synthetic_data.py:33:0: C0301: Line too long (191/100) (line-too-long)
+src/triageu/synthetic_data.py:45:0: C0301: Line too long (181/100) (line-too-long)
+src/triageu/synthetic_data.py:57:0: C0301: Line too long (177/100) (line-too-long)
+src/triageu/synthetic_data.py:69:0: C0301: Line too long (172/100) (line-too-long)
+src/triageu/synthetic_data.py:81:0: C0301: Line too long (176/100) (line-too-long)
+src/triageu/synthetic_data.py:93:0: C0301: Line too long (152/100) (line-too-long)
+src/triageu/synthetic_data.py:105:0: C0301: Line too long (136/100) (line-too-long)
+src/triageu/synthetic_data.py:117:0: C0301: Line too long (119/100) (line-too-long)
+src/triageu/synthetic_data.py:129:0: C0301: Line too long (120/100) (line-too-long)
+src/triageu/synthetic_data.py:141:0: C0301: Line too long (143/100) (line-too-long)
+src/triageu/synthetic_data.py:153:0: C0301: Line too long (131/100) (line-too-long)
+src/triageu/synthetic_data.py:165:0: C0301: Line too long (120/100) (line-too-long)
+src/triageu/synthetic_data.py:177:0: C0301: Line too long (155/100) (line-too-long)
+src/triageu/synthetic_data.py:191:0: C0301: Line too long (193/100) (line-too-long)
+src/triageu/synthetic_data.py:203:0: C0301: Line too long (188/100) (line-too-long)
+src/triageu/synthetic_data.py:215:0: C0301: Line too long (159/100) (line-too-long)
+src/triageu/synthetic_data.py:227:0: C0301: Line too long (185/100) (line-too-long)
+src/triageu/synthetic_data.py:239:0: C0301: Line too long (180/100) (line-too-long)
+src/triageu/synthetic_data.py:251:0: C0301: Line too long (173/100) (line-too-long)
+src/triageu/synthetic_data.py:263:0: C0301: Line too long (154/100) (line-too-long)
+src/triageu/synthetic_data.py:275:0: C0301: Line too long (142/100) (line-too-long)
+src/triageu/synthetic_data.py:287:0: C0301: Line too long (145/100) (line-too-long)
+src/triageu/synthetic_data.py:299:0: C0301: Line too long (122/100) (line-too-long)
+src/triageu/synthetic_data.py:311:0: C0301: Line too long (115/100) (line-too-long)
+src/triageu/synthetic_data.py:325:0: C0301: Line too long (191/100) (line-too-long)
+src/triageu/synthetic_data.py:337:0: C0301: Line too long (132/100) (line-too-long)
+src/triageu/synthetic_data.py:349:0: C0301: Line too long (153/100) (line-too-long)
+src/triageu/synthetic_data.py:361:0: C0301: Line too long (140/100) (line-too-long)
+src/triageu/synthetic_data.py:373:0: C0301: Line too long (152/100) (line-too-long)
+************* Module triageu.database
+src/triageu/database.py:142:0: C0301: Line too long (105/100) (line-too-long)
+************* Module app
+app.py:236:0: C0301: Line too long (126/100) (line-too-long)
+app.py:25:0: C0413: Import "from triageu.database import ingest_ticket_etl_and_elt, init_database, run_elt_analytics_queries" should be placed at the top of the module (wrong-import-position)
+app.py:26:0: C0413: Import "from triageu.synthetic_data import SYNTHETIC_TICKETS" should be placed at the top of the module (wrong-import-position)
+
+-----------------------------------
+Your code has been rated at 8.28/10
+
