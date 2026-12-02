@@ -1,0 +1,43 @@
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.13.18
+Run started:2026-12-02 04:10:12.509344+00:00
+
+Test results:
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Q_IDENTITY_ACCESS'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: src/triageu/triage_engine.py:46:4
+45	    "LMS": "Q_ACADEMIC_LMS",
+46	    "PASSWORD_ACCOUNT": "Q_IDENTITY_ACCESS",
+47	    "WIFI_NETWORK": "Q_NETWORK_INFRA",
+48	    "EMAIL": "Q_MESSAGING_COLLAB",
+49	    "HARDWARE": "Q_DESKTOP_FIELD_OPS",
+50	    "OTHER": "Q_HUMAN_TRIAGE_REVIEW",
+51	}
+52	
+53	HIGH_IMPACT_CUES = {
+54	    "outage", "everyone", "whole class", "entire floor", "all students",
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 1267
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 1
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 1
+		High: 0
+Files skipped (0):

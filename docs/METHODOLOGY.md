@@ -18,7 +18,7 @@ TriageU follows an **Iterative Agile-Scrum Hybrid methodology** across our 12-we
 1. **Branching Model:** Feature branches (`feature/add-documentation`, `docs/architecture-and-methodology`, `feature/docker`) branched off `main`.
 2. **Peer Review Rule:** Every Pull Request is reviewed and approved by a team member other than the author (mapped via the RACI Matrix).
 3. **Issue Traceability:** Pull Requests link directly to GitHub Issues using `Closes #<issue-number>` for automated lifecycle tracking.
-4. **Automated Verification:** All merges pass `pytest` (`6/6 passed`, `98.4%` statement coverage, `100%` EN/FR categorization accuracy).
+4. **Automated Verification:** All merges pass `pytest` (`6/6 passed`, `100%` statement coverage (`99%` with branches), `100%` EN/FR categorization accuracy).
 5. **Commit Convention:** New commits use [Conventional Commits](https://www.conventionalcommits.org/), written as `<type>: <description>` or `<type>(<scope>): <description>`:
    - `feat:` adds a feature, such as `feat(docker): add Dockerfile`.
    - `fix:` fixes a bug.
