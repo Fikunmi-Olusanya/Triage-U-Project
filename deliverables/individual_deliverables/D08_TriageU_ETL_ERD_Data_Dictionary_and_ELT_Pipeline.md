@@ -17,7 +17,7 @@ TriageU uses a strict **Schema-on-Write (ETL)** pipeline for its operational tri
 3. **Load (L):** Execute atomic transactional inserts into `submitters`, `tickets`, `pii_vault`, `triage_predictions`, and `draft_replies`, validated against `technician_queues`.
 
 ### 12.2 Entity-Relationship Diagram (ERD)
-![TriageU Schema-on-Write Entity-Relationship Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/06_etl_erd_diagram.png)
+![TriageU Schema-on-Write Entity-Relationship Diagram](../../diagrams/06_etl_erd_diagram.png)
 
 ### 12.3 Comprehensive Relational Data Dictionary
 
@@ -90,14 +90,12 @@ TriageU uses a strict **Schema-on-Write (ETL)** pipeline for its operational tri
 
 ---
 
----
-
 ## 13. Project-Specific Deliverable 2: Schema-on-Read (Extract-Load-Transform / ELT) Documentation
 
 ### 13.1 Hybrid ELT + ETL Data Pipeline Architecture
 While operational ticket routing requires structured relational tables (`Schema-on-Write`), incoming email webhooks and web-form submissions arrive as semi-structured JSON payloads with evolving metadata fields (browser user-agents, custom form headers, raw timestamps). TriageU implements a **Schema-on-Read (ELT)** landing store (`raw_ticket_events`) that persists every raw JSON event immediately upon arrival (**Extract $\rightarrow$ Load**), enabling ad-hoc analytical transformations at query time (**Transform-on-Read**) via SQLite's `json_extract()` functions.
 
-![TriageU ELT and ETL Data Pipeline Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/07_elt_data_pipeline.png)
+![TriageU ELT and ETL Data Pipeline Diagram](../../diagrams/07_elt_data_pipeline.png)
 
 ### 13.2 Executable ELT & Manager Dashboard SQL Query Scripts (`sql/elt_queries.sql`)
 
@@ -176,5 +174,3 @@ ORDER BY p.priority_score DESC;
 | `WEB_FORM` | `FACULTY` | 5 | 16.7% |
 | `EMAIL` | `FACULTY` | 1 | 3.3% |
 | `WEB_FORM` | `STAFF` | 1 | 3.3% |
-
----

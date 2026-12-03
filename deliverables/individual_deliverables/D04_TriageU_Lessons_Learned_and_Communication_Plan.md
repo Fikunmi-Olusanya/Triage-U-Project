@@ -21,8 +21,6 @@ This report captures technical, managerial, and data-engineering lessons from Ph
 
 ---
 
----
-
 ## 8. Project Communication Plan
 
 ### 8.1 Stakeholder Communication Matrix
@@ -38,5 +36,3 @@ This report captures technical, managerial, and data-engineering lessons from Ph
 1. **Level 1 (Technical / Module Blocker < 24 hours):** Resolved directly between the Responsible (`R`) and Consulted (`C`) leads via GitHub Pull Request review.
 2. **Level 2 (Critical Path Slip > 2 Working Days or Accuracy < 85% at Week 6 Gate):** Project Manager (`PM`) invokes the Risk Contingency Plan (`R3`/`R6`/`R7`), reallocates float from the non-critical branch (`Activities D–G–I`), and logs the action in the Weekly Risk Review.
 3. **Level 3 (Privacy Breach `R1` or Scope Change Request `R11`):** Immediate halt of external API transmission; PM notifies the Project Sponsor and Instructor to authorize Management Reserve usage or formal scope deferral.
-
----

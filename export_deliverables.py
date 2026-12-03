@@ -20,7 +20,6 @@ Generates:
 """
 
 import re
-import shutil
 import zipfile
 from pathlib import Path
 from typing import List, Tuple
@@ -31,12 +30,10 @@ from docx.shared import Inches, Pt, RGBColor
 from fpdf import FPDF
 
 ROOT = Path(__file__).resolve().parent
-ARTIFACT_MD = Path(
-    "C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/TriageU_Phase2_Complete_Specifications.md"
-)
 DIAG_DIR = ROOT / "diagrams"
 OUT_DIR = ROOT / "deliverables"
 INDIV_DIR = OUT_DIR / "individual_deliverables"
+SOURCE_MD = OUT_DIR / "TriageU_Phase2_Master_Specifications.md"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 INDIV_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -351,19 +348,19 @@ def split_sections_by_number(md_text: str) -> dict[int, str]:
         sec_num = int(m.group(2))
         start = m.start()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(md_text)
-        sections[sec_num] = md_text[start:end].strip()
+        chunk = md_text[start:end].strip()
+        # Strip trailing part-divider headings (e.g., "# Part II: ...") so individual docs end cleanly
+        chunk = re.sub(r"\n+---\s*\n+#\s+Part\s+[IVX]+:.*$", "", chunk, flags=re.DOTALL).strip()
+        chunk = re.sub(r"\n+---\s*$", "", chunk).strip()
+        sections[sec_num] = chunk
     return sections
 
 
 def main() -> None:
-    """Export Master and Individual Phase 2 Deliverables and build the submission ZIP."""
-    md_content = ARTIFACT_MD.read_text(encoding="utf-8")
+    """Export Master and Individual Phase 2 Deliverables from the repo's Master Markdown."""
+    md_content = SOURCE_MD.read_text(encoding="utf-8")
 
-    # Save Master Markdown in deliverables folder
-    master_md_path = OUT_DIR / "TriageU_Phase2_Master_Specifications.md"
-    master_md_path.write_text(md_content, encoding="utf-8")
-
-    # Export Master DOCX and PDF
+    # Export Master DOCX and PDF directly from deliverables/TriageU_Phase2_Master_Specifications.md
     master_blocks = parse_markdown_blocks(md_content)
     export_to_docx(master_blocks, OUT_DIR / "TriageU_Phase2_Master_Specifications.docx", "Master Phase 2 Specifications")
     export_to_pdf(master_blocks, OUT_DIR / "TriageU_Phase2_Master_Specifications.pdf", "Master Phase 2 Portfolio")
@@ -391,24 +388,30 @@ def main() -> None:
 
     for base_name, short_title, sec_nums in individual_specs:
         combined_md = header_block + "\n\n---\n\n".join(sec_map[s] for s in sec_nums if s in sec_map)
-        (INDIV_DIR / f"{base_name}.md").write_text(combined_md, encoding="utf-8")
-        blocks = parse_markdown_blocks(combined_md)
+        # Adjust relative diagram links from ../diagrams/ to ../../diagrams/ for individual_deliverables/
+        indiv_md = combined_md.replace("](../diagrams/", "](../../diagrams/")
+        (INDIV_DIR / f"{base_name}.md").write_text(indiv_md, encoding="utf-8")
+        blocks = parse_markdown_blocks(indiv_md)
         export_to_docx(blocks, INDIV_DIR / f"{base_name}.docx", short_title)
         export_to_pdf(blocks, INDIV_DIR / f"{base_name}.pdf", short_title)
 
-    # Create clean ZIP archive of all Phase 2 deliverables, diagrams, SQL, reports, and prototype source code
+    # Create clean ZIP archive of all Phase 2 deliverables, docs, diagrams, SQL, reports, and prototype source code
     zip_path = ROOT / "SEG_4105_Phase2_TriageU_Deliverables.zip"
     if zip_path.exists():
         zip_path.unlink()
 
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for folder_name in ["deliverables", "diagrams", "sql", "reports", "src", "tests", "data"]:
+        for folder_name in ["deliverables", "docs", "diagrams", "sql", "reports", "src", "tests", "data"]:
             folder = ROOT / folder_name
+            if not folder.exists():
+                continue
             for f in sorted(folder.rglob("*")):
                 if f.is_file() and "__pycache__" not in f.parts:
                     zf.write(f, f.relative_to(ROOT).as_posix())
         for top_script in [
             "README.md",
+            "Dockerfile",
+            ".dockerignore",
             "requirements.txt",
             "start_triageu.bat",
             "app.py",
@@ -421,16 +424,7 @@ def main() -> None:
             if f.exists():
                 zf.write(f, f.name)
 
-    # Also copy the Master PDF and DOCX into the artifact folder for quick access
-    shutil.copy2(
-        OUT_DIR / "TriageU_Phase2_Master_Specifications.pdf",
-        ARTIFACT_MD.parent / "TriageU_Phase2_Master_Specifications.pdf",
-    )
-    shutil.copy2(
-        OUT_DIR / "TriageU_Phase2_Master_Specifications.docx",
-        ARTIFACT_MD.parent / "TriageU_Phase2_Master_Specifications.docx",
-    )
-    print(f"Successfully exported all DOCX, PDF, and ZIP deliverables to: {OUT_DIR}")
+    print(f"Successfully exported all DOCX, PDF, and ZIP deliverables from {SOURCE_MD} to: {OUT_DIR}")
     print(f"Submission ZIP created at: {zip_path} ({zip_path.stat().st_size:,} bytes)")
 
 

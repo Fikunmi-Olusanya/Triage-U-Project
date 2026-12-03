@@ -51,5 +51,3 @@ In accordance with PMI PMBOK cost management standards, TriageU's funded product
 | **Cost Baseline** | **\$14,300.00** | **\$0.00** |
 | **Management Reserve (10%)** | \$1,430.00 | \$0.00 |
 | **Total Project Budget** | **\$15,730.00** | **\$0.00 Out-of-Pocket** |
-
----

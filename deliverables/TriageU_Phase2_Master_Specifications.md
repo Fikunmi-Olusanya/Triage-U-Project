@@ -24,6 +24,9 @@ IT technicians at the University of Ottawa (uOttawa) help desk currently process
 
 **TriageU** is a cloud-hosted (SaaS-style), human-in-the-loop AI triage service that sits between ticket intake (help desk email and web form) and technician queues. It enforces **FERPA-style personal data masking** before any text leaves the university boundary, detects language (`EN`, `FR`, `MIXED`), classifies the IT domain, scores priority using **Impact $\times$ Urgency** with **Sentiment strictly as a tie-breaker**, routes tickets to specialized queues, and drafts a bilingual response for technician review and approval.
 
+> [!NOTE]
+> **Prototype vs. Production Target Implementation:** While the target production architecture integrates an external or self-hosted Large Language Model (LLM) API for categorization and reply drafting, **the Phase 2 student prototype implements a deterministic rule-based triage engine** (keyword domain classification, lexical bilingual/sentiment scoring, Impact $\times$ Urgency matrix, and approved EN/FR reply templates) in place of the planned LLM. This ensures 100% reproducible, zero-cost offline testing (`$0` out-of-pocket) while preserving the exact same system interfaces, data schemas, and privacy boundary (see `docs/ARCHITECTURE.md`, `docs/COMPONENTS.md`, and Section 11.2 Limitations).
+
 ### 1.2 Measurable Project Objectives (Success Criteria)
 1. **Manual Triage Time Reduction:** Reduce manual triage effort by **70%**, from **20 hours/week to 6 hours/week** (saving **14 hours/week** or **728 hours/year** across 400 weekly tickets).
 2. **Bilingual Categorization Accuracy:** Achieve **$\ge$85% categorization accuracy** on a labeled test dataset, measured independently for **English (`EN`)**, **French (`FR`)**, and **Mixed (`MIXED`)** tickets across core domains (`LMS`, `PASSWORD_ACCOUNT`, `WIFI_NETWORK`, `EMAIL`, `HARDWARE`, `OTHER`).
@@ -36,9 +39,9 @@ IT technicians at the University of Ottawa (uOttawa) help desk currently process
 | :--- | :--- | :--- | :--- |
 | **1.0** | **Project Management & Governance** | Scope Statement, Project Charter, RACI Matrix, Network Diagram, Communication Plan, Budget & Risk Portfolio, Lessons Learned. | Fikunmi Olusanya (PM) |
 | **2.0** | **Intake & Data Engineering (ETL/ELT)** | Email/Web Form JSON intake, SQLite Schema-on-Write (`tickets`, `submitters`, `pii_vault`, `triage_predictions`, `draft_replies`, `technician_queues`) & Schema-on-Read (`raw_ticket_events`). | Tyler Desmarais (TL) |
-| **3.0** | **Privacy & Bilingual AI Core** | Regex/token PII scrubber (`pii_masker.py`), EN/FR/Mixed detector & sentiment tie-breaker (`language_sentiment.py`), LLM categorization & priority engine (`triage_engine.py`). | Jean-Marc N'Guessan (DL) |
+| **3.0** | **Privacy & Bilingual Triage Core** | Regex/token PII scrubber (`pii_masker.py`), EN/FR/Mixed detector & sentiment tie-breaker (`language_sentiment.py`), rule-based prototype categorization & priority engine in place of the planned LLM (`triage_engine.py`). | Jean-Marc N'Guessan (DL) |
 | **4.0** | **Queue Routing & Manager Dashboard** | Automatic routing to 6 specialized queues (`Q_ACADEMIC_LMS`, `Q_IDENTITY_ACCESS`, `Q_NETWORK_INFRA`, `Q_MESSAGING_COLLAB`, `Q_DESKTOP_FIELD_OPS`, `Q_HUMAN_TRIAGE_REVIEW`) + KPI analytics. | Tyler Desmarais (TL) |
-| **5.0** | **Quality Assurance & Code Analysis** | Synthetic bilingual dataset (30 labeled tickets), Static Code Analysis (`AST/PEP-8/Security`), Dynamic Code Analysis (`pytest` + line coverage + latency profiling), User Guide & Final Report. | Joshua Fong Suk Koon (QL) |
+| **5.0** | **Quality Assurance & Code Analysis** | Synthetic bilingual dataset (30 labeled tickets), Static Code Analysis (`pylint`, `flake8`, `bandit`, `radon`), Dynamic Code Analysis (`pytest` + `pytest-cov` statement/branch coverage + latency profiling), User Guide & Final Report. | Joshua Fong Suk Koon (QL) |
 
 ### 1.4 Out of Scope
 - Fully autonomous outbound email replies without human technician review and approval.
@@ -95,6 +98,8 @@ Manual ticket sorting costs the help desk **20 hours/week** of skilled technicia
 - **3-Year Net Present Value (NPV at 5% discount rate):** $\mathbf{+\$33,084 CAD}$ (ROI of **266%** over 3 years)
 
 ### 3.3 High-Level System Requirements
+*Note: For Phase 2 academic verification, requirements FR-03 through FR-06 are implemented in the working prototype using a deterministic rule-based engine in place of the planned production LLM API, matching the interfaces documented in `docs/COMPONENTS.md` and `docs/ARCHITECTURE.md`.*
+
 1. **FR-01 (Bilingual Intake):** Accept tickets via email and web form in English, French, or mixed EN/FR text.
 2. **FR-02 (PII Masking Vault):** Strip names, 9-digit student IDs, email addresses, and phone numbers into a local SQLite `pii_vault` before any LLM inference call.
 3. **FR-03 (Domain Categorization):** Classify tickets into `LMS`, `PASSWORD_ACCOUNT`, `WIFI_NETWORK`, `EMAIL`, `HARDWARE`, or `OTHER` with a calibrated confidence score ($0.0\text{–}1.0$).
@@ -102,6 +107,29 @@ Manual ticket sorting costs the help desk **20 hours/week** of skilled technicia
 5. **FR-05 (Intelligent Routing & Human Escalation):** Route tickets with confidence $\ge 0.70$ to specialized queues; route low-confidence ($< 0.70$) or `OTHER` tickets to `Q_HUMAN_TRIAGE_REVIEW`.
 6. **FR-06 (Human-Approved Bilingual Drafts):** Present an approved template draft in the requester's language (`EN`, `FR`, or bilingual `MIXED`) for technician review and editing.
 7. **FR-07 (Manager Analytics Dashboard):** Report ticket volume, 5-minute urgent SLA compliance, and per-language categorization accuracy.
+
+#### 3.3.1 Requirements Engineering Attributes (Non-Functional & Quality Attributes)
+Every functional requirement (`FR-01`–`FR-07`) is governed by measurable requirements engineering attributes to guarantee unambiguous design, traceability, and automated verification:
+
+| Attribute | Target Specification | Verification Method |
+| :--- | :--- | :--- |
+| **Security & Privacy (FERPA)** | Zero unmasked student/staff emails, 9-digit uOttawa IDs, phone numbers, or names transmitted to any external LLM service (`Risk R1`). | Automated unit test (`test_pii_masking_ferpa_compliance`) & `bandit` static security scan (0 High/Medium issues). |
+| **Performance & Latency** | Core triage pipeline completes in $< 2,000\text{ ms}$ per ticket; `P1_URGENT` tickets routed within $\le 5\text{ minutes}$ ($\le 300\text{ s}$). | Dynamic latency profiling (`1.43 ms` avg / `2.53 ms` max) & ELT SLA SQL Query 4. |
+| **Localization & Fairness** | Equal categorization accuracy ($\ge 85\%$) across English (`EN`), French (`FR`), and mixed-language (`MIXED`) submissions (`Risk R14`). | Per-language SQL accuracy audit (Query 3: 100% across 14 EN, 10 FR, 6 MIXED tickets). |
+| **Reliability & Fault Tolerance** | Triage workflow must remain available even if external free-tier LLM APIs hit rate limits or downtime (`Risk R2`). | Deterministic local rule-based fallback (`triage_engine.py`) + containerized Docker deployment (`yongen1234/triageu`). |
+| **Maintainability** | Modular Python package with Maintainability Index rank `A` across all modules and structured documentation (`docs/`). | `radon mi` (all 7 modules rank `A`) & `pylint` (`8.28 / 10`, 0 errors, 0 warnings). |
+| **Verifiability & Traceability** | Requirements map to WBS packages and RACI owners; key requirements are covered by `pytest` tests. | `pytest` (`6/6 passed`) + `pytest-cov` (100% statement / 99% branch coverage) & GitHub PR traceability (`Closes #1`). |
+
+#### 3.3.2 Architectural Style Identification & Distributed System Characteristics
+- **Architectural Style Methodology:** TriageU implements a **Layered, Privacy-First Pipe-and-Filter Architecture** exposed through a **Client-Server Web Application** (documented in `docs/ARCHITECTURE.md`):
+  1. *Presentation Tier:* Flask web server (`app.py`) serving the Ticket Intake Form (`POST /submit`), Technician Triage Queue, and Manager Dashboard (`GET /`).
+  2. *Processing Pipeline (Pipe-and-Filter):* Sequential, decoupled filters (`Intake` $\rightarrow$ `PII Scrubber` $\rightarrow$ `Language & Sentiment` $\rightarrow$ `Categorization & Impact-First Priority` $\rightarrow$ `Queue Router & Draft Generator`), allowing the rule-based engine to be swapped for an external LLM adapter without altering upstream or downstream contracts.
+  3. *Dual Persistence Tier:* Hybrid Schema-on-Read JSON staging (`raw_ticket_events`) paired with Schema-on-Write relational operational tables (`SQLite 3` in prototype; managed Cloud PostgreSQL in production).
+- **Distributed System Characteristics (Production & Containerized Deployment):**
+  - *Transparency & Interoperability:* Standardized HTTP/JSON interfaces decouple ticket intake channels (campus email/web form), the containerized triage service (`Docker`), and external AI inference endpoints.
+  - *Trust Boundary & Security Isolation:* Distributed calls across the university network perimeter only ever carry scrubbed placeholder tokens (`[EMAIL_1]`, `[STUDENT_ID_2]`), keeping raw identifiers inside the local institutional database (`pii_vault`).
+  - *Fault Tolerance & Graceful Degradation:* External LLM rate caps or network outages (`Risk R2`) trigger local fallback classification/caching rather than dropping incoming tickets.
+  - *Portability & Scalability:* Packaging TriageU as a stateless Docker container (`python:3.11-slim`, published on Docker Hub as `yongen1234/triageu:1.0` / `:latest`) allows horizontal scaling behind a load balancer during peak exam-week ticket spikes alongside a managed cloud database.
 
 ### 3.4 Milestone Schedule Summary
 | Milestone ID | Milestone Name | Target Completion | Exit Criteria |
@@ -208,7 +236,7 @@ The 12-week semester equals **60 working days** (5 working days/week). Using the
 | **L** | T22 | Final Report & Executive Presentation (Week 12) | K | 5 | 55 | 60 | 55 | 60 | **0** | **YES** |
 
 ### 5.2 Visual Project Network Diagram & Critical Path
-![TriageU Project Network Diagram and Critical Path](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/03_network_diagram_cpm.png)
+![TriageU Project Network Diagram and Critical Path](../diagrams/03_network_diagram_cpm.png)
 
 - **Critical Path Sequence:** $\mathbf{A \rightarrow B \rightarrow C \rightarrow E \rightarrow F \rightarrow H \rightarrow J \rightarrow K \rightarrow L}$ (**60 working days / 12 weeks**, Total Float = **0 days**).
 - **Near-Critical Technical Branch:** $\mathbf{D \rightarrow G \rightarrow I}$ requires **18 working days** inside the 20-day development window (Weeks 5–8), giving Tyler Desmarais (TL) **2 working days of Total Float** to assist Jean-Marc N'Guessan (DL) if LLM integration requires extra support.
@@ -220,12 +248,12 @@ The 12-week semester equals **60 working days** (5 working days/week). Using the
 ### 6.1 Context Data Flow Diagram (System Boundary)
 The Context Diagram establishes the boundary between `Process 0: TriageU Ticket Triage System` and the 5 external entities (`Student / Staff`, `Ticket System`, `External LLM & AI Service`, `IT Technicians`, and `Help Desk Manager`).
 
-![TriageU Context Data Flow Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/01_context_dfd.png)
+![TriageU Context Data Flow Diagram](../diagrams/01_context_dfd.png)
 
 ### 6.2 Level-0 Data Flow Diagram (Decomposed System View)
 The Level-0 DFD decomposes Process 0 into **7 internal processes (`1.0`–`7.0`)** and **4 persistent data stores (`D1`–`D4`)**, illustrating how personal data is isolated into `D2 | Encrypted PII Vault` *before* masked text is transmitted to the external LLM service.
 
-![TriageU Level-0 Data Flow Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/02_level0_dfd.png)
+![TriageU Level-0 Data Flow Diagram](../diagrams/02_level0_dfd.png)
 
 ### 6.3 Level-0 Process & Data Flow Specification
 | Process ID | Process Name | Input Data Flows | Output Data Flows | Data Store Interactions |
@@ -328,7 +356,7 @@ In accordance with PMI PMBOK cost management standards, TriageU's funded product
 ### 10.1 Risk Breakdown Structure (RBS)
 The Risk Breakdown Structure organizes all 14 project risks (`R1`–`R14`) into five Level-1 risk domains (`1.0 Technical & AI`, `2.0 Security & Data`, `3.0 Schedule & Scope`, `4.0 Infrastructure & Budget`, and `5.0 Organizational`).
 
-![TriageU Risk Breakdown Structure](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/04_risk_breakdown_structure.png)
+![TriageU Risk Breakdown Structure](../diagrams/04_risk_breakdown_structure.png)
 
 ### 10.2 Risk Register with Risk Response Matrix
 Each risk is scored on a $1\text{ (Low)}\text{ to }3\text{ (High)}$ scale for **Probability ($P$)** and **Impact ($I$)**, yielding a Risk Score $S = P \times I \in [1, 9]$ (`6–9 = High`, `3–4 = Medium`, `1–2 = Low`). Both **Inherent (Pre-Mitigation)** and **Residual (Post-Mitigation)** scores are tracked alongside explicit trigger conditions.
@@ -353,7 +381,7 @@ Each risk is scored on a $1\text{ (Low)}\text{ to }3\text{ (High)}$ scale for **
 ### 10.3 Risk Severity Matrix (Pre-Mitigation vs. Post-Mitigation Residual Risk)
 Active mitigation eliminates **all 5 High risks** (reducing high-risk count from **5 to 0**, medium risks from **7 to 4**, and increasing low-risk count from **2 to 10**).
 
-![TriageU Risk Severity Matrix](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/05_risk_severity_matrix.png)
+![TriageU Risk Severity Matrix](../diagrams/05_risk_severity_matrix.png)
 
 ---
 
@@ -486,7 +514,7 @@ TriageU uses a strict **Schema-on-Write (ETL)** pipeline for its operational tri
 3. **Load (L):** Execute atomic transactional inserts into `submitters`, `tickets`, `pii_vault`, `triage_predictions`, and `draft_replies`, validated against `technician_queues`.
 
 ### 12.2 Entity-Relationship Diagram (ERD)
-![TriageU Schema-on-Write Entity-Relationship Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/06_etl_erd_diagram.png)
+![TriageU Schema-on-Write Entity-Relationship Diagram](../diagrams/06_etl_erd_diagram.png)
 
 ### 12.3 Comprehensive Relational Data Dictionary
 
@@ -564,7 +592,7 @@ TriageU uses a strict **Schema-on-Write (ETL)** pipeline for its operational tri
 ### 13.1 Hybrid ELT + ETL Data Pipeline Architecture
 While operational ticket routing requires structured relational tables (`Schema-on-Write`), incoming email webhooks and web-form submissions arrive as semi-structured JSON payloads with evolving metadata fields (browser user-agents, custom form headers, raw timestamps). TriageU implements a **Schema-on-Read (ELT)** landing store (`raw_ticket_events`) that persists every raw JSON event immediately upon arrival (**Extract $\rightarrow$ Load**), enabling ad-hoc analytical transformations at query time (**Transform-on-Read**) via SQLite's `json_extract()` functions.
 
-![TriageU ELT and ETL Data Pipeline Diagram](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/07_elt_data_pipeline.png)
+![TriageU ELT and ETL Data Pipeline Diagram](../diagrams/07_elt_data_pipeline.png)
 
 ### 13.2 Executable ELT & Manager Dashboard SQL Query Scripts (`sql/elt_queries.sql`)
 
@@ -673,7 +701,7 @@ Using open-source Python (`numpy 2.4.4` and `Pillow` in `run_simulation_and_diag
 | **L** | Final Report & Presentation | 4.0 d | 5.0 d | 6.0 d | **5.00 d** | 0.33 d | 0.109 | `+0.151` (Rank 9) |
 
 ### 14.3 Schedule Simulation Results & Visual Distribution (10,000 Trials)
-![TriageU PERT and Monte Carlo Schedule Simulation](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/08_monte_carlo_schedule.png)
+![TriageU PERT and Monte Carlo Schedule Simulation](../diagrams/08_monte_carlo_schedule.png)
 
 - **Key Schedule Findings:**
   - Because pessimistic tails ($P$) on AI prompt tuning (`Act E`: up to 9d) and integration testing (`Act J`: up to 14d) are right-skewed, the **unmitigated PERT mean duration is 62.44 working days** ($\sigma = 2.52\text{ days}$), with **P50 = 62.36 days**, **P80 = 64.54 days**, **P85 = 65.06 days**, and **P95 = 66.72 days**.
@@ -681,7 +709,7 @@ Using open-source Python (`numpy 2.4.4` and `Pillow` in `run_simulation_and_diag
   - **Actionable Schedule Control:** To raise on-time 60-day (12-week) completion probability from 16.9% to **>85%**, the team utilizes the **+2 to +5 days of buffer** built into Risk `R6` mitigation (trimming non-essential dashboard visual polish in Week 8 and shifting TL capacity to assist with Week 9–10 integration testing `Activity J`, which has the highest tornado sensitivity correlation at $r = +0.526$).
 
 ### 14.4 Cost & Reserve Adequacy Simulation Results (10,000 Trials)
-![TriageU Monte Carlo Production Cost and Tornado Simulation](/C:/Users/Olufi/.gemini/antigravity/brain/b0389a87-ce4a-4bf1-adf5-a435d6752d4c/09_monte_carlo_cost_tornado.png)
+![TriageU Monte Carlo Production Cost and Tornado Simulation](../diagrams/09_monte_carlo_cost_tornado.png)
 
 | Percentile / Metric | Simulated Schedule Duration (Working Days) | Simulated Production Cost ($ CAD) | Budget Benchmark Comparison |
 | :--- | :---: | :---: | :--- |
@@ -697,31 +725,53 @@ Using open-source Python (`numpy 2.4.4` and `Pillow` in `run_simulation_and_diag
 
 ---
 
-## 15. Project-Specific Deliverable 4: Tools and Resources (Modeling & Versioning Tools)
+## 15. Project-Specific Deliverable 4: Tools and Resources
 
-### 15.1 Modeling Tools Portfolio
-To ensure traceability across process architecture, relational schema design, schedule networks, and quantitative risk modeling, TriageU standardizes on the following open-source modeling toolchain:
+### 15.1 Modeling Tools Utilization
+To ensure traceability across process architecture, relational schema design, service boundaries, schedule networks, and quantitative risk modeling, TriageU standardizes on the following open-source modeling toolchain:
 
-| Modeling Domain | Tool / Library Selected | Version | Artifacts Produced | Selection Rationale |
+| Modeling Category | Tool / Library Selected | Version | Artifacts Produced | Selection Rationale |
 | :--- | :--- | :---: | :--- | :--- |
-| **Data Flow & Process Modeling** | **Draw.io (diagrams.net) & Python Pillow Graphics Engine** | v24.7 / Pillow 12.2.0 | Context DFD (`01_context_dfd.png`), Level-0 DFD (`02_level0_dfd.png`), Hybrid ELT Pipeline (`07_elt_data_pipeline.png`) | Enforces Gane-Sarson / Yourdon DFD notation with version-controlled reproducible generation scripts. |
-| **Database & Schema Modeling** | **Mermaid ERD / Crow's Foot Relational Modeler & SQLite 3** | SQLite 3.45+ | Schema-on-Write ERD (`06_etl_erd_diagram.png`), DDL Schema (`database.py`), ELT Scripts (`elt_queries.sql`) | Zero-cost relational enforcement (`FOREIGN KEY`, `CHECK` constraints) plus native `JSON1` support for Schema-on-Read. |
-| **Schedule & Network Modeling** | **Precedence Diagramming Method (PDM) Engine & NetworkX** | NetworkX 3.6.1 | Activity-on-Node Critical Path Diagram (`03_network_diagram_cpm.png`), RBS Tree (`04_risk_breakdown_structure.png`) | Automates ES/EF/LS/LF forward and backward pass verification with zero manual arithmetic errors. |
-| **Stochastic Risk Simulation** | **Open-Source Python Scientific Stack (`numpy`)** | NumPy 2.4.4 | 10,000-Trial Beta-PERT Schedule & Cost Simulations (`08_monte_carlo_schedule.png`, `09_monte_carlo_cost_tornado.png`) | Open-source alternative to Oracle CrystalBall / Primavera Risk Analysis; 100% reproducible via fixed PRNG seed (`4105`). |
+| **DFD & Process Modeling** | **Draw.io (diagrams.net) & Python Pillow Graphics Engine** | v24.7 / Pillow 12.2.0 | Context DFD (`01_context_dfd.png`), Level-0 DFD (`02_level0_dfd.png`) | Enforces Gane-Sarson / Yourdon DFD notation with version-controlled, reproducible diagram generation. |
+| **ERD & Database Modeling** | **Mermaid ERD / Crow's Foot Modeler & SQLite 3** | SQLite 3.45+ | Schema-on-Write ERD (`06_etl_erd_diagram.png`), DDL Schema (`database.py`) | Zero-cost relational integrity (`FOREIGN KEY`, `CHECK` constraints) plus native `JSON1` support for ELT. |
+| **Workflow & Schedule Modeling** | **Precedence Diagramming Method (PDM) Engine & NetworkX** | NetworkX 3.6.1 | Activity-on-Node Critical Path Diagram (`03_network_diagram_cpm.png`), RBS Tree (`04_risk_breakdown_structure.png`) | Automates forward/backward pass (`ES`/`EF`/`LS`/`LF`) and float calculations with zero arithmetic errors. |
+| **Data Pipeline Modeling** | **Mermaid Flowchart & Pillow Architecture Engine** | Mermaid v11 / Pillow 12.2.0 | Hybrid ELT/ETL Pipeline (`07_elt_data_pipeline.png`), `docs/ARCHITECTURE.md` Mermaid flowchart | Visualizes dual Schema-on-Read (`raw_ticket_events`) and Schema-on-Write (`tickets`/`pii_vault`) ingestion flows. |
+| **Web Service & Microservice Modeling** | **Flask HTTP Route Spec, Docker & Mermaid Service Boundaries** | Flask 3.1.3 / Docker | Containerized Web Service (`Dockerfile`, `GET /`, `POST /submit`), External LLM API boundary (`docs/COMPONENTS.md`) | Defines clean HTTP service contracts and isolates the zero-PII boundary for future microservice/LLM API decomposition. |
+| **Stochastic Risk Simulation Modeling** | **Open-Source Python Scientific Stack (`numpy`)** | NumPy 2.4.4 | 10,000-Trial Beta-PERT Schedule & Cost Simulations (`08_monte_carlo_schedule.png`, `09_monte_carlo_cost_tornado.png`) | Open-source alternative to Oracle CrystalBall / Primavera Risk Analysis; 100% reproducible via fixed seed (`4105`). |
 
-### 15.2 Versioning Tools & Collaborative Git Workflow
-All source code, SQL scripts, synthetic datasets, and documentation deliverables are managed under **Git** and hosted on **GitHub** in compliance with our zero-PII constraint (`Risk R1`).
+### 15.2 Versioning Tools Utilization
+All source code, SQL scripts, synthetic datasets, Docker configurations, and documentation deliverables are managed under **Git** and hosted on **GitHub** (`https://github.com/Fikunmi-Olusanya/Triage-U-Project`) in compliance with our zero-PII constraint (`Risk R1`).
 
-1. **Repository Structure & Branching Strategy (GitHub Flow / Trunk-Based Hybrid):**
-   - `main`: Protected production branch containing verified milestone releases (`v0.1-phase1`, `v1.0-phase2`). Direct pushes are disabled; merges require passing `pytest` + static analysis checks and sign-off from the Accountable (`A`) role.
-   - `develop`: Integration branch where sprint features (`Activities C–I`) converge for Week 9–10 integration testing.
-   - `feature/<wbs-id>-<short-slug>`: Short-lived task branches mapped to RACI task numbers (e.g., `feature/T18-ferpa-pii-masker`, `feature/T13-bilingual-categorization`, `feature/T29-elt-json-queries`).
+1. **Repository Structure & Branching Strategy (Feature-Branch Workflow):**
+   - `main`: Stable integration branch containing peer-reviewed, merged milestone deliverables.
+   - Feature & documentation branches (`feature/add-documentation`, `docs/architecture-and-methodology`, `feature/docker`, `docs/testing-reports`, `chore/phase2-final-cleanup`): Short-lived branches created from `main` so team members work in parallel without conflicts.
 2. **Commit Message Convention (Conventional Commits):**
-   - Format: `<type>(<scope>): <concise description> [Task #]`
-   - Examples:
-     - `feat(pii): add Unicode regex masking for uOttawa 9-digit student IDs [T18]`
-     - `feat(triage): cap sentiment tie-breaker at +10 pts below impact score [T14]`
-     - `test(elt): verify >=85% EN/FR categorization accuracy in SQLite [T19]`
-3. **Pull Request & Privacy Gate Governance:**
-   - Every Pull Request runs `python run_code_analysis.py` to enforce **0 security alerts**, **100% type & docstring coverage**, and **6/6 passing `pytest` tests** before merging.
-   - `.gitignore` blocks any local `.env` API keys or unmasked `.csv` files from ever being committed.
+   - Format: `<type>(<scope>): <concise description>` (e.g., `docs(testing): update Section 11 with pylint, flake8, bandit, radon and pytest-cov results`, `feat(docker): add Dockerfile and .dockerignore`, `chore(phase2): clarify rule-based prototype`).
+3. **Pull Request, Issue Traceability & Privacy Gate Governance:**
+   - Pull Requests are peer-reviewed by a team member other than the author (e.g., PR #3 Changes Requested $\rightarrow$ Re-reviewed $\rightarrow$ Approved; PR #4 and PR #5 peer-approved) and linked to GitHub Issues using `Closes #1`.
+   - `.gitignore` and `.dockerignore` prevent `.env` secrets, virtual environments, caches, and unmasked data files from entering Git history or container images.
+
+### 15.3 Reliability & Availability Tools
+| Tool / Mechanism | Role in TriageU | Reliability / Availability Impact |
+| :--- | :--- | :--- |
+| **Docker & Docker Hub (`yongen1234/triageu`)** | Reproducible `python:3.11-slim` container image tagged `:1.0` and `:latest` | Eliminates environment drift across developer/server machines and enables rapid container restart or horizontal scaling. |
+| **SQLite 3 ACID Transactions & Foreign Keys** | `PRAGMA foreign_keys = ON` and atomic commits in `database.py` | Prevents partial ticket writes or orphaned predictions during concurrent submissions or unexpected shutdowns. |
+| **Local Rule-Based Fallback (`triage_engine.py`)** | Zero-external-dependency deterministic classification & priority engine | Ensures 100% triage continuity if external LLM APIs hit free-tier quotas or experience outages (`Risk R2`). |
+| **SQL SLA Compliance Monitoring (`sql/elt_queries.sql`)** | Query 4 tracks average and max routing latency per priority tier | Checks routing latency against the $\le 5$-minute (`300 s`) SLA target for `P1_URGENT` outages (simulated values in the prototype). |
+
+### 15.4 Quality Management Tools
+| Tool / Process | Version / Standard | Purpose & Measured Outcome |
+| :--- | :---: | :--- |
+| **`pylint`** | 4.1.5 | Enforces Python coding standards and detects design issues (**8.28 / 10**, 0 errors, 0 warnings; raw log in `reports/testing/pylint.txt`). |
+| **`flake8`** | 7.4.1 | Checks PEP 8 style compliance, unused imports, and undefined names (`--max-line-length=120`; raw log in `reports/testing/flake8.txt`). |
+| **`bandit`** | 1.9.4 | Automated security vulnerability scanner (0 High, 0 Medium, 1 Low false positive `B105`; raw log in `reports/testing/bandit.txt`). |
+| **`radon` (`cc` & `mi`)** | 6.0.1 | Measures McCabe cyclomatic complexity (Average **A / 4.5**) and Maintainability Index (all 7 modules rated **A**). |
+| **GitHub PR Reviews & Definition of Done** | `docs/METHODOLOGY.md` | Enforces independent peer verification of code accuracy, documentation completeness, and lab/project standards before merging. |
+
+### 15.5 Software Testing Tools
+| Testing Tool | Version | Scope & Verification Evidence |
+| :--- | :---: | :--- |
+| **`pytest`** | 9.2.0 | Automated unit and end-to-end integration test runner across `tests/test_triageu.py` (**6/6 tests passing**; raw log in `reports/testing/pytest.txt`). |
+| **`pytest-cov`** | 7.1.0 | Statement and branch code coverage measurement (**100% statement coverage [197/197]** and **99% combined coverage** across 44 branches). |
+| **Bilingual Synthetic Benchmark Suite** | `src/triageu/synthetic_data.py` | 30 labeled EN (14), FR (10), and MIXED (6) tickets validating FERPA PII masking (31 tokens), impact-first outage priority (`R9`), and $\ge 85\%$ accuracy (`R3`/`R14`). |
+| **Manual Browser Container Check** | Docker / `localhost:8081` | Manual browser check of `GET /` on the Docker Hub container (`localhost:8081`) verifying the live dashboard and ticket queue render cleanly. |
