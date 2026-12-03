@@ -106,7 +106,7 @@ Every functional requirement (`FR-01`–`FR-07`) is governed by measurable requi
 | **Localization & Fairness** | Equal categorization accuracy ($\ge 85\%$) across English (`EN`), French (`FR`), and mixed-language (`MIXED`) submissions (`Risk R14`). | Per-language SQL accuracy audit (Query 3: 100% across 14 EN, 10 FR, 6 MIXED tickets). |
 | **Reliability & Fault Tolerance** | Triage workflow must remain available even if external free-tier LLM APIs hit rate limits or downtime (`Risk R2`). | Deterministic local rule-based fallback (`triage_engine.py`) + containerized Docker deployment (`yongen1234/triageu`). |
 | **Maintainability** | Modular Python package with Maintainability Index rank `A` across all modules and structured documentation (`docs/`). | `radon mi` (all 7 modules rank `A`) & `pylint` (`8.28 / 10`, 0 errors, 0 warnings). |
-| **Verifiability & Traceability** | Every requirement maps to a WBS package, RACI owner, GitHub issue/PR, and executable test case. | `pytest` (`6/6 passed`) + `pytest-cov` (100% statement / 99% branch coverage) & GitHub PR traceability (`Closes #1`). |
+| **Verifiability & Traceability** | Requirements map to WBS packages and RACI owners; key requirements are covered by `pytest` tests. | `pytest` (`6/6 passed`) + `pytest-cov` (100% statement / 99% branch coverage) & GitHub PR traceability (`Closes #1`). |
 
 #### 3.3.2 Architectural Style Identification & Distributed System Characteristics
 - **Architectural Style Methodology:** TriageU implements a **Layered, Privacy-First Pipe-and-Filter Architecture** exposed through a **Client-Server Web Application** (documented in `docs/ARCHITECTURE.md`):
